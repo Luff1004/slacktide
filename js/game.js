@@ -172,7 +172,7 @@ function makeTitle(){const c=document.createElement('canvas');c.width=1024;c.hei
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat('varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',`varying vec2 vUv;varying vec3 vW;uniform sampler2D tT;uniform float uO;void main(){float a=texture2D(tT,vUv).r;a*=texture2D(tT,vUv).a;if(vW.y<0.)discard;vec3 c=mix(vec3(1.9,1.35,.95),vec3(1.5,1.55,1.6),smoothstep(0.,8.,vW.y));c+=uSunC*uSunI*.35*exp(-length(vW.xy-vec2(-2.2,1.5))*.22);float m=fbm3(vec2(vW.x*.22+uTime*.05,vW.y*.5-uTime*.02));a*=mix(smoothstep(.25,.6,m+vW.y*.16),1.,.35);gl_FragColor=vec4(c,a*uO);}`,{tT:{value:t},uO:{value:1}},{transparent:true,depthWrite:false,side:THREE.DoubleSide}));
   m.scale.set(8.6,8.0,1);m.position.set(0,4.15,-19);m.renderOrder=6;title=m;G.scene.add(m)}
 $('#go').onclick=()=>{if(start.went)return;start.went=1;askTilt();snd.init();snd.place(S.place);$('#intro').classList.remove('on');start.go();setTimeout(()=>{G.st='sinkt';title.userData.t=0;cam.k=1.1;cam.tp=-.17;cam.tf=62},450);setTimeout(()=>{ui.where();toIdle(.2);cam.k=1.1},2700)};
-$('#go').onpointerdown=e=>start.poke((e.clientX/innerWidth-.5)*3);
+$('#go').onpointerdown=()=>start.poke();$('#go').onpointercancel=$('#go').onpointerleave=()=>start.off();
 
 /* ---------- 입력 ---------- */
 const T=$('#touch');let pid=null;
