@@ -4,10 +4,11 @@ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const KEY='slacktide-v1';
 const S=Object.assign({coin:0,place:0,open:[1,0,0,0],gear:{reel:0,line:0,float:0},log:{},tut:0,snd:true,streak:0,legSeen:[0,0,0,0],end:0,newLog:0},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
 while(S.open.length<PLACES.length)S.open.push(0);
+if(S.ctl!==2){S.ctl=2;if(S.tut>3)S.tut=3} // 조작이 바뀌어서 안내를 다시 보여 준다
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const num=n=>Math.round(n).toLocaleString('ko-KR');
 const gv=k=>GEAR[k].v[G.devGear??S.gear[k]];
-const kg=(f,L)=>{const shape={}[f.id]||(f.oar?.11:f.prof===P.ribbon?.14:f.prof===P.deep?1.75:f.prof===P.tuna||f.prof===P.carp||f.prof===P.hump?1.5:f.prof===P.pike||f.prof===P.snake||f.prof===P.stur?.72:1.05);return shape*L*L*L*1e-5};
+const kg=(f,L)=>{const shape={}[f.id]||(f.kg?f.kg:f.oar?.11:f.prof===P.eel?.17:f.prof===P.ribbon?.14:f.prof===P.deep?1.75:f.prof===P.tuna||f.prof===P.carp||f.prof===P.hump?1.5:f.prof===P.pike||f.prof===P.snake||f.prof===P.stur?.72:1.05);return shape*L*L*L*1e-5};
 const kgs=w=>w<1?[Math.max(1,Math.round(w*1000)),'g']:[w<100?w.toFixed(1):num(w),'kg'];
 const cms=L=>L>=100?[(L/100).toFixed(2),'m']:[L.toFixed(1),'cm'];
 const ui={};
@@ -19,8 +20,7 @@ ui.nav=()=>{const im=$$('#nav img');im[0].src=`img/p${S.place}.jpg`;im[1].src=`i
   $('#nav [data-p=gear] em').hidden=!cheapest();$('#nav [data-p=log] em').hidden=!S.newLog};
 ui.state=s=>{for(const c of['load','intro','idle','fight','hero','cut'])document.body.classList.toggle(c,c===s)};
 ui.fight=(d,st)=>{$('#fight b').innerHTML=`${d.toFixed(1)}<small>m</small>`;$('#fight u').style.transform=`scaleX(${clamp(st)})`};
-ui.ring=(T,dir,strain)=>{const r=$('#ring .t'),v=clamp(T);r.style.strokeDasharray=`${v*100} 100`;const a=smooth(.55,.98,v);r.style.stroke=`rgb(255,${Math.round(lerp(255,60,a))},${Math.round(lerp(255,34,a))})`;$('#ring').className.baseVal=dir<0?'L':dir>0?'R':'';$('#ring').style.transform=strain>.05?`translate(${rnd(-5,5)*strain}px,${rnd(-5,5)*strain}px)`:''};
-ui.ringAt=(x,y)=>{const r=$('#ring');r.style.left=clamp(x,84,innerWidth-84)+'px';r.style.top=clamp(y,innerHeight*.45,innerHeight-84)+'px'};
+ui.ring=(T,dir,strain,ang=0,lean=0)=>{$('#ring .kn').setAttribute('transform',`rotate(${(ang*57.3)%360})`);$('#ring .lv').setAttribute('cx',lean*52);const r=$('#ring .t'),v=clamp(T);r.style.strokeDasharray=`${v*100} 100`;const a=smooth(.55,.98,v);r.style.stroke=`rgb(255,${Math.round(lerp(255,60,a))},${Math.round(lerp(255,34,a))})`;$('#ring').className.baseVal=dir<0?'L':dir>0?'R':'';$('#ring').style.transform=strain>.05?`translate(${rnd(-5,5)*strain}px,${rnd(-5,5)*strain}px)`:''};
 ui.catch=(f,L,coin,isNew,rec)=>{const c=$('#catch'),w=kgs(kg(f,L)),l=cms(L);c.classList.toggle('leg',!!f.legend);c.querySelector('h2').textContent=f.name;c.querySelector('.new').textContent=isNew?(f.legend?'전설을 낚았다':'처음 만난 물고기'):rec?'최고 기록':S.streak>1?`${S.streak}마리 연속`:'';
   c.querySelector('dl').innerHTML=`<div>${l[0]}<small>${l[1]}</small></div><div>${w[0]}<small>${w[1]}</small></div><div class="c">+${num(coin)}</div>`;c.querySelector('.note').textContent=f.note;c.classList.add('on')};
 
@@ -29,10 +29,10 @@ const sheet=$('#sheet'),body=$('#body');let gTab='reel';
 ui.close=()=>{sheet.classList.remove('on','live');ui.open_=null;G.leaveHero();ui.state('idle');ui.nav()};
 ui.open=p=>{snd.tap();ui.open_=p;ui.state('hero');sheet.classList.add('on');sheet.scrollTop=0;sheet.classList.toggle('live',p==='gear');ui[p]()};
 sheet.querySelector('.x').onclick=()=>{snd.tap();if(ui.open_==='one')ui.open('log');else ui.close()};
-const countOf=i=>FISH.filter(f=>f.place===i&&S.log[f.id]).length;
-ui.map=()=>{G.menuBack();body.innerHTML='<h1>어디로 갈까</h1>'+ORDER.map(i=>{const p=PLACES[i],o=S.open[i];if(p.hid&&!o)return`<button class="pl lock hid" data-i="${i}"><img src="img/p${i}.jpg" alt=""><div><b>???</b><span></span></div></button>`;return`<button class="pl ${o?'':'lock'} ${i===S.place?'now':''}" data-i="${i}"><img src="img/p${i}.jpg" alt=""><div><b>${p.name}</b><span>${p.line}</span></div><em>${o?countOf(i)+' / 6':num(p.cost)}</em></button>`}).join('');
+const NP=i=>FISH.filter(f=>f.place===i).length,countOf=i=>FISH.filter(f=>f.place===i&&S.log[f.id]).length;
+ui.map=()=>{G.menuBack();body.innerHTML='<h1>어디로 갈까</h1>'+ORDER.map(i=>{const p=PLACES[i],o=S.open[i];if(p.hid&&!o)return`<button class="pl lock hid" data-i="${i}"><img src="img/p${i}.jpg" alt=""><div><b>???</b><span></span></div></button>`;return`<button class="pl ${o?'':'lock'} ${i===S.place?'now':''}" data-i="${i}"><img src="img/p${i}.jpg" alt=""><div><b>${p.name}</b><span>${p.line}</span></div><em>${o?countOf(i)+' / '+NP(i):num(p.cost)}</em></button>`}).join('');
   body.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!S.open[i]&&PLACES[i].hid){snd.tap();b.querySelector('span').textContent=PLACES[i].tip;return}if(!S.open[i]){if(S.coin<PLACES[i].cost){snd.tap();b.querySelector('span').textContent=`${num(PLACES[i].cost-S.coin)} 더 모아야 한다`;return}S.coin-=PLACES[i].cost;S.open[i]=1;ui.coin();snd.buy()}else snd.tap();ui.close();if(i!==S.place)G.travel(i)})};
-ui.log=()=>{S.newLog=0;G.menuBack();sheet.classList.remove('live');body.innerHTML='<h1>도감</h1>'+ORDER.map(i=>[PLACES[i],i]).map(([p,i])=>`<h3>${p.hid&&!S.open[i]?'???':p.name}<i>${countOf(i)} / 6</i></h3><div class="fs ${p.hid&&!S.open[i]?'hid':''}" style="${p.hid&&!S.open[i]?'--c1:#26282c;--c2:#0c0d10':`--c1:${p.mid};--c2:${p.deep}`}">`+FISH.filter(f=>f.place===i).map(f=>{const r=S.log[f.id];return`<button class="${r?'':'no'} ${f.legend?'lg':''}" data-f="${f.id}"><img src="img/f-${f.id}.webp" alt="" loading="lazy"><span>${r?f.name:S.open[i]?(f.legend?'소문으로만 듣던 것':'아직 모른다'):PLACES[i].hid?'???':'가 보지 않은 물'}</span></button>`}).join('')+'</div>').join('');
+ui.log=()=>{S.newLog=0;G.menuBack();sheet.classList.remove('live');body.innerHTML='<h1>도감</h1>'+ORDER.map(i=>[PLACES[i],i]).map(([p,i])=>`<h3>${p.hid&&!S.open[i]?'???':p.name}<i>${countOf(i)} / ${NP(i)}</i></h3><div class="fs ${p.hid&&!S.open[i]?'hid':''}" style="${p.hid&&!S.open[i]?'--c1:#26282c;--c2:#0c0d10':`--c1:${p.mid};--c2:${p.deep}`}">`+FISH.filter(f=>f.place===i).map(f=>{const r=S.log[f.id];return`<button class="${r?'':'no'} ${f.legend?'lg':''}" data-f="${f.id}"><img src="img/f-${f.id}.webp" alt="" loading="lazy"><span>${r?f.name:S.open[i]?(f.legend?'소문으로만 듣던 것':'아직 모른다'):PLACES[i].hid?'???':'가 보지 않은 물'}</span></button>`}).join('')+'</div>').join('');
   body.querySelectorAll('.fs button').forEach(b=>b.onclick=()=>{const f=FISH.find(q=>q.id===b.dataset.f);if(!S.log[f.id]){snd.tap();return}ui.one(f)})};
 ui.one=f=>{snd.tap();ui.open_='one';sheet.classList.add('live');const r=S.log[f.id],l=cms(r.max),w=kgs(kg(f,r.max));G.showFish(f);body.innerHTML=`<div class="it"><h2>${f.name}</h2><p>${f.note}</p><p>가장 큰 것 ${l.join('')}, ${w.join('')}. 모두 ${r.n}마리</p></div>`};
 ui.gear=()=>{const g=GEAR[gTab],lv=S.gear[gTab],mx=lv>=4,nx=Math.min(4,lv+1),c=GEAR.cost[lv];G.showGear(gTab,nx);

@@ -76,4 +76,7 @@ const snd=(()=>{
   document.addEventListener('visibilitychange',()=>{if(c)document.hidden?c.suspend():c.resume()});
   return o;
 })();
-const buzz=p=>{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const vib=p=>{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let vibT=0;const buzz=p=>{vibT=performance.now()+(Array.isArray(p)?p.reduce((a,b)=>a+b,0):p);vib(p)};
+// 이어지는 진동. 웹 진동은 켜고 끄기만 되므로 켜진 시간의 비율로 세기를 만든다
+const hum=(()=>{let last=0,t=0;return s=>{const n=performance.now();if(n<vibT)return;if(s<=0){if(last>0)vib(0);last=0;return}if(Math.abs(s-last)<.1&&n-t<420)return;last=s;t=n;if(s>.93)return vib(700);const on=Math.round(lerp(10,40,s)),off=Math.round(lerp(52,8,s)),p=[];for(let i=0;i<700;i+=on+off)p.push(on,off);vib(p)}})();

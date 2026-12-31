@@ -8,6 +8,7 @@ header{position:fixed;top:calc(14px + var(--t));left:18px;right:12px;display:fle
 header button{pointer-events:auto}
 #coin{display:flex;align-items:center;gap:8px;font:700 25px/1 Antonio,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #0007;height:44px}
 #coin i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4 0 12%,#f2bd4d 34%,#b9761c 78%,#7d4a10);box-shadow:inset 0 0 0 2px #ffe19a88,0 1px 6px #0006}
+.hl{display:flex;align-items:center;gap:14px}#name{height:44px;font:700 15px/1 Antonio,sans-serif;text-shadow:0 1px 8px #0009;opacity:.85;white-space:nowrap}
 #coin.up b{animation:pop .4s}
 @keyframes pop{40%{transform:scale(1.25);color:#ffe08a}}
 #snd{width:44px;height:44px;opacity:.85}#snd svg{width:25px;fill:var(--ink);filter:drop-shadow(0 1px 5px #0008)}#snd .w{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}#snd.off .w{display:none}#snd.off{opacity:.5}
@@ -24,9 +25,10 @@ body.fight #hint{bottom:auto;top:calc(168px + var(--t))}
 #nav em{position:absolute;top:-1px;right:1px;width:15px;height:15px;border-radius:50%;background:#f0452c;box-shadow:0 0 0 2px #20150c}
 body:not(.idle) #nav{opacity:0;pointer-events:none;transform:translateX(-24px)}
 body.intro header,body.load header,body.hero header,body.cut header{opacity:0}body.hero header *{pointer-events:none}
-#ring{position:fixed;width:168px;height:168px;margin:-84px 0 0 -84px;left:50%;top:78%;opacity:0;transition:opacity .25s;pointer-events:none;overflow:visible}
+#ring{position:fixed;width:168px;height:168px;margin:-84px 0 0 -84px;left:50%;top:74%;opacity:0;transition:opacity .25s;pointer-events:none;overflow:visible}
 body.fight #ring{opacity:1}
 #ring .b{fill:#0002;stroke:#fff5;stroke-width:3}#ring .t{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-dasharray:0 100;transform:rotate(-90deg)}
+#ring .kn circle{fill:#fff}#ring .kn path{stroke:#fff8;stroke-width:5;stroke-linecap:round}#ring .tr{stroke:#fff6;stroke-width:4;stroke-linecap:round}#ring .lv{fill:#ffb45e;stroke:#0006;stroke-width:1.5}
 #ring .ar{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:0}#ring.L .l,#ring.R .r{opacity:1;animation:nudge .45s infinite alternate}#ring .l{--d:-9px}#ring .r{--d:9px}
 @keyframes nudge{to{transform:translateX(var(--d))}}
 #fight{position:fixed;top:calc(64px + var(--t));left:50%;width:210px;margin-left:-105px;text-align:center;opacity:0;transition:.3s;pointer-events:none}
@@ -55,10 +57,10 @@ h1{font:700 32px/1.2 'Gowun Batang',serif;margin:0 50px 18px 2px}
 .pl div{position:absolute;inset:auto 0 0;padding:44px 18px 14px;background:linear-gradient(transparent,#040b10e8)}.pl b{display:block;font:700 25px/1.2 'Gowun Batang',serif}.pl span{font-size:14px;opacity:.9}
 .pl em{position:absolute;right:16px;bottom:15px;font:700 20px/1 Antonio,sans-serif;color:#ffd277}.pl.now{box-shadow:0 0 0 3px var(--sun),0 6px 24px #0008}
 h3{font:700 19px 'Gowun Batang',serif;margin:20px 2px 10px;display:flex;justify-content:space-between}h3 i{font:700 18px Antonio,sans-serif;opacity:.8}
-.fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fs button{height:122px;border-radius:14px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 36%,var(--c1),var(--c2) 90%);box-shadow:inset 0 0 0 1px #fff2}
+.fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fs button{height:104px;border-radius:14px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 36%,var(--c1),var(--c2) 90%);box-shadow:inset 0 0 0 1px #fff2}
 .fs img{position:absolute;left:3%;top:4%;width:94%;height:70%;object-fit:contain;filter:drop-shadow(0 7px 7px #0008)}
-.fs span{position:absolute;left:0;right:0;bottom:9px;font-size:15px;font-weight:600}.fs .no img{filter:brightness(0) opacity(.5)}.fs .no span{opacity:.65}.fs .lg{box-shadow:inset 0 0 0 1.5px #ffcf7a}
+.fs span{position:absolute;left:0;right:0;bottom:8px;font-size:13.5px;font-weight:600}.fs .no img{filter:brightness(0) opacity(.5)}.fs .no span{opacity:.65}.fs .lg{box-shadow:inset 0 0 0 1.5px #ffcf7a}
 .live #body{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(24px + var(--b));pointer-events:none}.live #body>*{pointer-events:auto}
 .tabs{display:flex;gap:8px;position:absolute;top:calc(16px + var(--t));left:16px}.tabs button{height:44px;padding:0 19px;border-radius:22px;background:#0b1a2299;font-weight:600;box-shadow:inset 0 0 0 1px #fff3}.tabs .on{background:var(--ink);color:#1a1008}
 .it{text-align:center;margin:0 -18px calc(-24px - var(--b));padding:70px 22px calc(24px + var(--b));display:flex;flex-direction:column;align-items:center}
@@ -66,7 +68,7 @@ h3{font:700 19px 'Gowun Batang',serif;margin:20px 2px 10px;display:flex;justify-
 .big b{font-family:Antonio,sans-serif;font-size:21px;margin-left:8px}
 #ld{position:fixed;inset:0;background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .9s;z-index:9}#ld b{font:700 40px/1 Antonio,'Arial Narrow',sans-serif}#ld i{width:170px;height:4px;border-radius:4px;background:#fff2;overflow:hidden}#ld u{display:block;height:100%;width:8%;background:var(--sun);transition:width .3s}body:not(.load) #ld{opacity:0;pointer-events:none}
 #devb{position:fixed;top:calc(62px + var(--t));right:12px;height:38px;padding:0 13px;border-radius:19px;background:#0b1a22b0;box-shadow:inset 0 0 0 1px #fff4;font-size:13px;font-weight:600;z-index:8;transition:opacity .3s}
-body:not(.idle) #devb{opacity:0;pointer-events:none}
+body:not(.dev) #devb,body:not(.idle) #devb{opacity:0;pointer-events:none}
 #dev{position:fixed;top:calc(108px + var(--t));right:12px;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 130px - var(--t) - var(--b));overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px 14px 16px;border-radius:18px;background:#0a151bf2;box-shadow:0 0 0 1px #fff2,0 14px 50px #000a;z-index:8;visibility:hidden;opacity:0;transform:translateY(-8px);transition:.2s}
 #dev.on{visibility:visible;opacity:1;transform:none}body:not(.idle) #dev{visibility:hidden;opacity:0}
 #dev h4{font-size:13px;font-weight:600;opacity:.7;margin:12px 0 6px}#dev .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
