@@ -1,0 +1,84 @@
+:root{--ink:#fff8ec;--sun:#ffb45e;--deep:#0b1a22;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:500 16px/1.5 'IBM Plex Sans KR',sans-serif;touch-action:none;overscroll-behavior:none;word-break:keep-all}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+canvas,#touch{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;top:calc(14px + var(--t));left:18px;right:12px;display:flex;justify-content:space-between;align-items:center;transition:opacity .4s;pointer-events:none}
+header button{pointer-events:auto}
+#coin{display:flex;align-items:center;gap:8px;font:700 25px/1 Antonio,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #0007;height:44px}
+#coin i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4 0 12%,#f2bd4d 34%,#b9761c 78%,#7d4a10);box-shadow:inset 0 0 0 2px #ffe19a88,0 1px 6px #0006}
+#coin.up b{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.25);color:#ffe08a}}
+#snd{width:44px;height:44px;opacity:.85}#snd svg{width:25px;fill:var(--ink);filter:drop-shadow(0 1px 5px #0008)}#snd .w{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}#snd.off .w{display:none}#snd.off{opacity:.5}
+#where{position:fixed;top:calc(82px + var(--t));left:0;right:0;text-align:center;opacity:0;transition:opacity 1s;pointer-events:none;text-shadow:0 2px 24px #0009}
+#where b{display:block;font:700 38px/1.15 'Gowun Batang',serif}#where span{font-size:16px;opacity:.9}#where.on{opacity:1}
+#hint{position:fixed;left:24px;right:24px;bottom:calc(25% + var(--b));text-align:center;font-weight:600;font-size:18px;text-shadow:0 1px 3px #000a,0 2px 22px #000c;opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none}
+body.fight #hint{bottom:auto;top:calc(168px + var(--t))}
+#hint.on{opacity:1;transform:none}
+#nav{position:fixed;left:14px;bottom:calc(20px + var(--b));display:flex;flex-direction:column;gap:13px;transition:.35s}
+#nav button{position:relative;width:62px;text-align:center}
+#nav img{display:block;width:58px;height:58px;margin:0 auto;border-radius:50%;object-fit:cover;background:radial-gradient(circle at 50% 32%,#44606b,#0d1b22 78%);box-shadow:0 0 0 2px #e9c98d,0 0 0 4px #20150caa,0 5px 16px #000a}
+#nav button:active img{transform:scale(.93)}
+#nav span{display:block;font-size:13px;font-weight:600;line-height:1;margin-top:8px;text-shadow:0 1px 4px #000c}
+#nav em{position:absolute;top:-1px;right:1px;width:15px;height:15px;border-radius:50%;background:#f0452c;box-shadow:0 0 0 2px #20150c}
+body:not(.idle) #nav{opacity:0;pointer-events:none;transform:translateX(-24px)}
+body.intro header,body.load header,body.hero header,body.cut header{opacity:0}body.hero header *{pointer-events:none}
+#ring{position:fixed;width:168px;height:168px;margin:-84px 0 0 -84px;left:50%;top:78%;opacity:0;transition:opacity .25s;pointer-events:none;overflow:visible}
+body.fight #ring{opacity:1}
+#ring .b{fill:#0002;stroke:#fff5;stroke-width:3}#ring .t{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-dasharray:0 100;transform:rotate(-90deg)}
+#ring .ar{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:0}#ring.L .l,#ring.R .r{opacity:1;animation:nudge .45s infinite alternate}#ring .l{--d:-9px}#ring .r{--d:9px}
+@keyframes nudge{to{transform:translateX(var(--d))}}
+#fight{position:fixed;top:calc(64px + var(--t));left:50%;width:210px;margin-left:-105px;text-align:center;opacity:0;transition:.3s;pointer-events:none}
+body.fight #fight{opacity:1}#fight b{font:700 44px/1.1 Antonio,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 20px #000a}#fight b small{font-size:20px;margin-left:3px}
+#fight i{display:block;height:5px;border-radius:5px;background:#0009;box-shadow:0 0 0 1.5px #0005;overflow:hidden;margin-top:6px}#fight u{display:block;height:100%;background:#fff;transform-origin:50% 0;border-radius:5px}
+section{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;visibility:hidden}
+section.on{opacity:1;pointer-events:auto;visibility:visible}
+#intro{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:20px;padding:0 24px calc(11vh + var(--b));text-shadow:0 2px 20px #000a}
+#intro p{font:700 22px/1.4 'Gowun Batang',serif}
+.big{display:block;width:100%;max-width:330px;height:60px;border-radius:30px;background:linear-gradient(#ffcf83,#f0913a);color:#2c1405;font-weight:600;font-size:19px;box-shadow:inset 0 1.5px 0 #fff3d6,inset 0 -3px 0 #b9581c88,0 8px 28px #0007}
+.big:active{transform:translateY(2px);filter:brightness(.94)}.big[disabled]{background:#ffffff1c;color:#fff9;box-shadow:inset 0 0 0 1.5px #fff3}
+#go{width:min(330px,86vw);height:60px;border-radius:30px;background:linear-gradient(#ffcf83,#f0913a);color:#2c1405;font-weight:600;font-size:19px;text-shadow:none;box-shadow:inset 0 1.5px 0 #fff3d6,inset 0 -3px 0 #b9581c88,0 8px 28px #0007}
+#catch{background:linear-gradient(transparent 52%,#050d12c9 72%,#050d12f2);display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+#catch div{width:100%;max-width:460px;padding:90px 26px calc(24px + var(--b));display:flex;flex-direction:column;align-items:center;text-align:center}
+#catch h2{font:700 46px/1.15 'Gowun Batang',serif;text-shadow:0 2px 24px #000}#catch.leg h2{color:#ffd98a}
+#catch .new{color:var(--sun);font-weight:600;min-height:24px;order:-1}
+#catch dl{display:flex;gap:26px;margin:12px 0 8px;font:700 30px/1.1 Antonio,sans-serif}#catch dl div{all:unset;display:block}#catch dl small{font-size:17px;margin-left:3px;opacity:.85}#catch dl .c{color:#ffd277}
+#catch .note{opacity:.88;margin-bottom:18px;font-size:16px}
+#sheet{background:linear-gradient(#081319e0,#081319f2);overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;transition:opacity .3s}
+#sheet.live{background:linear-gradient(transparent 58%,#050d12d9 76%,#050d12f0);overflow:hidden}
+#sheet .x{position:fixed;top:calc(12px + var(--t));right:12px;width:48px;height:48px;z-index:3}#sheet .x svg{width:26px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 1px 5px #000)}
+#body{max-width:520px;margin:0 auto;padding:calc(20px + var(--t)) 18px calc(28px + var(--b))}
+h1{font:700 32px/1.2 'Gowun Batang',serif;margin:0 50px 18px 2px}
+.pl{position:relative;display:block;width:100%;height:172px;border-radius:18px;overflow:hidden;text-align:left;margin-bottom:14px;box-shadow:0 6px 24px #0008}
+.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%}.pl.lock img{filter:saturate(.55) brightness(.62)}
+.pl div{position:absolute;inset:auto 0 0;padding:44px 18px 14px;background:linear-gradient(transparent,#040b10e8)}.pl b{display:block;font:700 25px/1.2 'Gowun Batang',serif}.pl span{font-size:14px;opacity:.9}
+.pl em{position:absolute;right:16px;bottom:15px;font:700 20px/1 Antonio,sans-serif;color:#ffd277}.pl.now{box-shadow:0 0 0 3px var(--sun),0 6px 24px #0008}
+h3{font:700 19px 'Gowun Batang',serif;margin:20px 2px 10px;display:flex;justify-content:space-between}h3 i{font:700 18px Antonio,sans-serif;opacity:.8}
+.fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fs button{height:122px;border-radius:14px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 36%,var(--c1),var(--c2) 90%);box-shadow:inset 0 0 0 1px #fff2}
+.fs img{position:absolute;left:3%;top:4%;width:94%;height:70%;object-fit:contain;filter:drop-shadow(0 7px 7px #0008)}
+.fs span{position:absolute;left:0;right:0;bottom:9px;font-size:15px;font-weight:600}.fs .no img{filter:brightness(0) opacity(.5)}.fs .no span{opacity:.65}.fs .lg{box-shadow:inset 0 0 0 1.5px #ffcf7a}
+.live #body{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(24px + var(--b));pointer-events:none}.live #body>*{pointer-events:auto}
+.tabs{display:flex;gap:8px;position:absolute;top:calc(16px + var(--t));left:16px}.tabs button{height:44px;padding:0 19px;border-radius:22px;background:#0b1a2299;font-weight:600;box-shadow:inset 0 0 0 1px #fff3}.tabs .on{background:var(--ink);color:#1a1008}
+.it{text-align:center;margin:0 -18px calc(-24px - var(--b));padding:70px 22px calc(24px + var(--b));display:flex;flex-direction:column;align-items:center}
+.it h2{font:700 33px/1.2 'Gowun Batang',serif}.it p{opacity:.9;margin:4px 0 14px}.bars{display:flex;gap:6px;width:min(300px,80vw);margin-bottom:20px}.bars i{flex:1;height:9px;border-radius:5px;background:#fff3}.bars .h{background:var(--ink)}.bars .n{background:var(--sun);animation:bl .7s infinite alternate}@keyframes bl{from{opacity:.35}}
+.big b{font-family:Antonio,sans-serif;font-size:21px;margin-left:8px}
+#ld{position:fixed;inset:0;background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .9s;z-index:9}#ld b{font:700 40px/1 Antonio,'Arial Narrow',sans-serif}#ld i{width:170px;height:4px;border-radius:4px;background:#fff2;overflow:hidden}#ld u{display:block;height:100%;width:8%;background:var(--sun);transition:width .3s}body:not(.load) #ld{opacity:0;pointer-events:none}
+#devb{position:fixed;top:calc(62px + var(--t));right:12px;height:38px;padding:0 13px;border-radius:19px;background:#0b1a22b0;box-shadow:inset 0 0 0 1px #fff4;font-size:13px;font-weight:600;z-index:8;transition:opacity .3s}
+body:not(.idle) #devb{opacity:0;pointer-events:none}
+#dev{position:fixed;top:calc(108px + var(--t));right:12px;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 130px - var(--t) - var(--b));overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px 14px 16px;border-radius:18px;background:#0a151bf2;box-shadow:0 0 0 1px #fff2,0 14px 50px #000a;z-index:8;visibility:hidden;opacity:0;transform:translateY(-8px);transition:.2s}
+#dev.on{visibility:visible;opacity:1;transform:none}body:not(.idle) #dev{visibility:hidden;opacity:0}
+#dev h4{font-size:13px;font-weight:600;opacity:.7;margin:12px 0 6px}#dev .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#dev button{height:42px;border-radius:10px;background:#ffffff17;font-size:14px;font-weight:600}#dev button.on{background:var(--sun);color:#2c1405}#dev button:active{background:#fff4}
+#dev .r{display:grid;grid-template-columns:1fr 74px 74px;gap:6px;align-items:center;margin-bottom:6px;font-size:15px}#dev .r b{font-weight:600}
+#boss{position:fixed;left:0;right:0;bottom:calc(15% + var(--b));text-align:center;pointer-events:none;visibility:hidden;z-index:4}
+#boss::before{content:'';position:absolute;inset:-70px 0 -60px;background:radial-gradient(closest-side,#060a14a0,#060a1400);z-index:-1}
+#boss.on{visibility:visible}#boss span{display:block;font-weight:600;font-size:16px;text-shadow:0 1px 3px #000c,0 2px 18px #000c;opacity:0}
+#boss b{display:block;font:700 clamp(40px,13.5vw,76px)/1.15 'Gowun Batang',serif;text-shadow:0 2px 4px #0009,0 4px 40px #000d;margin-top:4px;white-space:nowrap}
+#boss i{font-style:normal;display:inline-block;opacity:0}#boss.on span{animation:bs .7s .1s forwards}#boss.on i{animation:bi .75s calc(.25s + var(--i)*.07s) cubic-bezier(.15,.8,.25,1) forwards}
+@keyframes bs{to{opacity:1}}@keyframes bi{from{opacity:0;transform:scale(1.9);filter:blur(9px)}to{opacity:1;transform:none;filter:none}}
+#skip{position:fixed;left:0;right:0;bottom:calc(2.4% + var(--b));text-align:center;font-size:13px;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000}body.cut #skip{opacity:.65;transition:opacity .4s 1s}
+.pl.hid img{filter:blur(14px) brightness(.5) saturate(.45);transform:scale(1.25)}.pl.hid b{font-size:34px}.fs.hid img{filter:brightness(0) blur(5px) opacity(.6)!important}
+@media(max-height:680px){#catch h2{font-size:36px}#catch div{padding-bottom:14px}#catch .note{margin-bottom:12px}#nav img{width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){#ring .ar,.bars .n{animation:none!important}}
