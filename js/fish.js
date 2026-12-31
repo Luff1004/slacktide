@@ -11,9 +11,10 @@ const fishGeoCache={};
 const surfP=(pr,t,a)=>{const q=profAt(pr,t),s=Math.sin(a),c=Math.cos(a);return new V3(.5-t,(s>0?q[0]:q[1])*Math.sign(s)*Math.pow(Math.abs(s),.9),q[2]*Math.sign(c)*Math.pow(Math.abs(c),.86))};
 const surfN=(pr,t,a)=>{const e=.012,p=surfP(pr,t,a),u=surfP(pr,Math.min(.99,t+e),a).sub(surfP(pr,Math.max(.012,t-e),a)),v=surfP(pr,t,a+.05).sub(surfP(pr,t,a-.05)),n=u.cross(v).normalize();if(n.dot(new V3(0,p.y,p.z))<0)n.negate();return n};
 const gridIx=(ix,o,A,B)=>{for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=o+i*(B+1)+j;ix.push(a,a+1,a+B+1,a+1,a+B+2,a+B+1)}};
-const jag=(f,k)=>{ // 뾰족한 이빨
-  const pr=f.prof,n=f.teeth>1?19:12,L=f.teeth>1?.017:.015;for(const s of[1,-1])for(const up of[1,-1])for(let i=0;i<n;i++){const t=lerp(.012,f.mouth*.92,(i+(up>0?0:.5))/n);const a0=(lerp(.44,.3,smooth(0,f.mouth,t))-.5)*Math.PI,a=(s>0?a0:Math.PI-a0),p=surfP(pr,t,a),nn=surfN(pr,t,a),l=L*(.55+.6*jh(i,up+s*3))*(i%4===0?1.5:1),w=.0042*(f.teeth>1?1.25:1),o=k.pos.length/3;
-   p.addScaledVector(nn,.0005);p.y+=up*.0035;for(let q=0;q<=4;q++){const u=q/4;for(let j=0;j<6;j++){const b=j/6*6.283,r=w*(1-u*.96);k.push(p.x+Math.cos(b)*r-u*u*l*.25,p.y-up*l*u,p.z+nn.z*u*l*.18+Math.sin(b)*r,u,.5,0,10,[Math.cos(b),.2*up,Math.sin(b)])}}for(let q=0;q<4;q++)for(let j=0;j<6;j++){const a=o+q*6+j,b=o+q*6+(j+1)%6;k.ix.push(a,b,a+6,b,b+6,a+6)}}};
+const jag=(f,k)=>{ // 이빨: 벌어진 입 안쪽 가장자리에서 돋아 입술을 따라 눕는다
+  const pr=f.prof,big=f.teeth>1,n=big?13:9;for(const s of[1,-1])for(const up of[1,-1])for(let i=0;i<n;i++){const v=(i+(up>0?.25:.75))/n,t=lerp(.014,f.mouth*.86,v),mid=(lerp(.44,.3,smooth(0,f.mouth,t))-.5)*Math.PI,hw=.056*(1-.72*t/f.mouth)*Math.PI,fang=(i===1||i===(big?5:4))?1.45:1,rl=(.75+.35*jh(i,up+s*3))*fang*(up>0?1:.85);
+   const at=(tt,a,lift)=>{const A=s>0?a:Math.PI-a;return surfP(pr,tt,A).addScaledVector(surfN(pr,tt,A),lift)},b=at(t,mid+up*hw*1.12,-.0025),m=at(t+.002,mid+up*hw*(1.1-.8*rl),.0018),e=at(t+.005,mid+up*hw*(1.1-1.5*rl),-.0004),w=Math.min(.0062,f.mouth/n*.36)*(fang>1?1.25:1),o=k.pos.length/3,ax=e.clone().sub(b).normalize(),X=surfN(pr,t,s>0?mid:Math.PI-mid),Y=new V3().crossVectors(ax,X).normalize();
+   for(let q=0;q<=6;q++){const u=q/6,c=b.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(m,2*u*(1-u)).addScaledVector(e,u*u),r=w*Math.pow(1-u*.985,.8);for(let j=0;j<7;j++){const g=j/7*6.283,N=new V3().addScaledVector(Y,Math.cos(g)).addScaledVector(X,Math.sin(g));k.push(c.x+Y.x*Math.cos(g)*r+X.x*Math.sin(g)*r*.6,c.y+Y.y*Math.cos(g)*r+X.y*Math.sin(g)*r*.6,c.z+Y.z*Math.cos(g)*r+X.z*Math.sin(g)*r*.6,u,.5,0,10,[N.x,N.y,N.z])}}for(let q=0;q<6;q++)for(let j=0;j<7;j++){const A=o+q*7+j,B=o+q*7+(j+1)%7;k.ix.push(A,B,A+7,B,B+7,A+7)}}};
 const tubeAt=(k,pts,rad,part,id,up,SEG=14,frame)=>{ // pts: 곡선, rad(u)
   const c=new THREE.CatmullRomCurve3(pts),N=frame||26,o=k.pos.length/3;let U=up.clone();for(let i=0;i<=N;i++){const u=i/N,p=c.getPoint(u),T=c.getTangent(u);const X=new V3().crossVectors(T,U).normalize();U=new V3().crossVectors(X,T).normalize();const r=rad(u);for(let j=0;j<=SEG;j++){const a=j/SEG*6.2832,n=new V3().addScaledVector(X,Math.cos(a)).addScaledVector(U,Math.sin(a));k.push(p.x+n.x*r,p.y+n.y*r,p.z+n.z*r,u,a,id,part,[n.x,n.y,n.z],[U.x,U.y,U.z])}}gridIx(k.ix,o,N,SEG)};
 const rod=(f,k)=>{if(f.bill)tubeAt(k,[new V3(.462,.0,0),new V3(.55,.004,0),new V3(.5+f.bill,.012,0)],u=>lerp(.0115,.0016,Math.pow(u,.8)),5,0,new V3(0,1,0),10,30);
@@ -53,10 +54,11 @@ function fishGeo(f){
   const pos=[],dat=[],nor=[],ix=[],axs=[],pr=f.prof;const push=(x,y,z,a,b,c,p,n,A)=>{pos.push(x,y,z);dat.push(a,b,c,p);axs.push(A?A[0]:0,A?A[1]:0,A?A[2]:0);nor.push(n?n[0]:0,n?n[1]:0,n?n[2]:0);return pos.length/3-1};
   const NT=f.prof===P.ribbon||f.oar?150:84,NS=40;
   // 몸통. dat = (t, 배0~등1, 옆면 부호, 부위 0)
-  for(let i=0;i<=NT;i++){const t=Math.pow(i/NT,1.25),q=profAt(pr,t),cap=Math.sqrt(clamp(t/.022));
+  const stub=!f.tail&&!f.oar&&f.prof!==P.ribbon&&pr[pr.length-1][1]>.02,keepT=f.hum&&f.hum.tailhand;
+  for(let i=0;i<=NT;i++){const t=1-Math.pow(1-Math.pow(i/NT,1.25),1.12),q=profAt(pr,t);let cap=Math.sqrt(clamp(t/.022));if(stub&&!keepT)cap*=Math.sqrt(Math.max(.0004,1-Math.pow(clamp((t-.84)/.16),2.2)));const thin=f.tail?1-.93*smooth(.93,1,t):1,fan=f.tail?1+(f.shark||f.tail[0]==='lunate'?.0:.22)*smooth(.94,1,t):1;
     for(let j=0;j<=NS;j++){const a=j/NS*Math.PI*2-Math.PI/2,s=Math.sin(a),c=Math.cos(a),e=.9;const hy=(s>0?q[0]:q[1])*Math.sign(s)*Math.pow(Math.abs(s),e);
       let w=q[2]*Math.sign(c)*Math.pow(Math.abs(c),.86);if(f.prof===P.stur)w*=s<0?1:(1-.35*s*s);
-      push(.5-t,hy*cap,w*cap,t,Math.asin(clamp(s,-1,1))/Math.PI+.5,c>=0?1:-1,0)}}
+      push(.5-t,hy*cap*fan,w*cap*thin,t,Math.asin(clamp(s,-1,1))/Math.PI+.5,c>=0?1:-1,0)}}
   const W=NS+1;for(let i=0;i<NT;i++)for(let j=0;j<NS;j++){const a=i*W+j;ix.push(a,a+1,a+W,a+1,a+W+1,a+W)}
   const bodyN=pos.length/3,bodyI=ix.length;
   // 몸 법선
@@ -76,7 +78,7 @@ function fishGeo(f){
   if(f.adip)med([f.adip,f.adip+.035,[.3,1,.8],1.1,.032],1);
   if(f.crest)for(let i=0;i<7;i++){const x0=.5-.018-i*.004,a=1.62+i*.12,L=.13-.012*i;const q=profAt(pr,.02+i*.004);fin(u=>[x0-u*.0016,q[0]*.8,0],u=>[x0+Math.cos(a)*L-u*.0024,q[0]+Math.sin(a)*L,(i%2?1:-1)*.006],3,4,14,4)}
   if(f.fl)for(const d of[1,-1])for(let i=0;i<f.fl;i++){const t=.72+i*(.23/f.fl);const q=profAt(pr,t);fin(u=>[.5-t-u*.014,d*q[d>0?0:1]*.85,0],u=>[.5-t-.012-u*.016,d*(q[d>0?0:1]+.022*(1-u*.8)),0],4,4,3,3)}
-  if(f.tail){const [kind,L,sp,as]=f.tail,q=profAt(pr,1),x0=-.5+.012;const fn={
+  if(f.tail){const [kind,L,sp,as]=f.tail,q=profAt(pr,1),x0=-.5+(f.tail[0]==='lunate'?.03:.052);const fn={
      fork:u=>{const a=Math.abs(u);return lerp(.52,1,Math.pow(a,1.25))*(1-.12*Math.pow(a,10))},lunate:u=>{const a=Math.abs(u);return .2+.8*Math.pow(a,1.7)},round:u=>1-.22*u*u,shark:u=>{const v=(u+1)/2;return v>.5?.32+.68*Math.pow((v-.5)*2,1.5):.32+.3*Math.pow((.5-v)*2,1.4)}}[kind];
     fin(u=>{const w=u*2-1;return[x0+Math.abs(w)*.016,w>0?w*q[0]*.95:w*q[1]*.95,0]},u=>{const w=u*2-1,l=fn(w)*L,a=w*sp+(kind==='shark'?as*.35:0);return[x0-Math.cos(a)*l,Math.sin(a)*l*1.12+w*q[0]*.6,0]},kind==='round'?26:34,56,12,2)}
   else if(!f.oar){}
@@ -91,6 +93,10 @@ function fishGeo(f){
   if(f.barb){const n=f.barb,L=f.prof===P.cat?[.24,.12,.09]:f.prof===P.stur?[.045,.045,.045,.045]:n===1?[.05]:[.045,.03];const tube=(p0,d,l,r)=>{const o=pos.length/3;for(let i=0;i<=12;i++){const u=i/12;const c=[p0[0]+d[0]*l*u,p0[1]+d[1]*l*u-l*.22*u*u,p0[2]+d[2]*l*u*(1-.25*u)];for(let k=0;k<6;k++){const a=k/6*6.283,R=r*(1-u*.85);push(c[0],c[1]+Math.cos(a)*R,c[2]+Math.sin(a)*R,u,.5,1,5,[0,Math.cos(a),Math.sin(a)])}}for(let i=0;i<12;i++)for(let k=0;k<6;k++){const a=o+i*6+k,b=o+i*6+(k+1)%6;ix.push(a,b,a+6,b,b+6,a+6)}};
     if(n===1)tube([.5-.05,-profAt(pr,.05)[1]*.95,0],[-.4,-.8,0],.05,.003);
     else for(let i=0;i<n;i++)for(const s of[1,-1]){if(f.prof===P.stur&&s*((i%2)*2-1)<0)continue;const t=f.prof===P.stur?.045:.012+i*.014,q=profAt(pr,t);f.prof===P.stur?tube([.5-t,-q[1]*.8,(i-1.5)*.008],[-.1,-1,0],L[i],.0022):tube([.5-t,i===0&&f.prof===P.cat?q[0]*.3:-q[1]*.6,s*q[2]*.8],[i===0?-.35:-.25,i===0?.1:-.6,s*(i===0?.75:.35)],L[i],.0034)}}
+  // 뿔과 갈기
+  if(f.horn){const tb=(P4,r,k=5)=>{const c=new THREE.CatmullRomCurve3(P4.map(q=>new V3(...q))),o=pos.length/3;for(let i=0;i<=18;i++){const u=i/18,p=c.getPoint(u),R=r*(1-u*.88);for(let j=0;j<7;j++){const a=j/7*6.283;push(p.x,p.y+Math.cos(a)*R,p.z+Math.sin(a)*R,u,.5,1,k,[0,Math.cos(a),Math.sin(a)])}}for(let i=0;i<18;i++)for(let j=0;j<7;j++){const a=o+i*7+j,b=o+i*7+(j+1)%7;ix.push(a,b,a+7,b,b+7,a+7)}};
+    for(const s of[1,-1]){tb([[.445,.026,s*.012],[.425,.045,s*.018],[.395,.058,s*.026],[.355,.062,s*.022],[.335,.074,s*.03]],.0042);tb([[.41,.052,s*.021],[.395,.068,s*.028],[.375,.078,s*.032]],.0028);tb([[.49,-.002,s*.016],[.50,.012,s*.045],[.455,.004,s*.075],[.40,-.02,s*.085],[.345,-.018,s*.10]],.0019);
+     for(let i=0;i<5;i++){const x=.435-i*.007,a=-.9+i*.42;fin(u=>[x-u*.008,Math.sin(a)*.026,s*Math.cos(a)*.021],u=>[x-.05-.012*(i%2)-u*.012,Math.sin(a)*.052+.006,s*(Math.cos(a)*.036+.004)],7,10,7,1)}}}
   // 등판 돌기
   if(f.prof===P.stur)for(const [yy,zz,n]of[[1,0,13],[.25,1,22],[.25,-1,22]])for(let i=0;i<n;i++){const t=lerp(.24,.94,i/n),q=profAt(pr,t),h=.013*(1-.55*t),l=.018*(1-.4*t);const c=[.5-t,zz?q[0]*yy*.55:q[0]*.96,zz*q[2]*.94],up=zz?[0,.25,zz]:[0,1,0],sd=zz?[0,1,0]:[0,0,1],o=pos.length/3;
     const A=(dx,s,u)=>push(c[0]+dx,c[1]+sd[1]*s+up[1]*u,c[2]+sd[2]*s+up[2]*u,t,.9,1,6,up);A(l,0,0);A(0,l*.6,0);A(-l,0,0);A(0,-l*.6,0);A(-l*.35,0,h);ix.push(o,o+1,o+4,o+1,o+2,o+4,o+2,o+3,o+4,o+3,o,o+4)}
@@ -98,9 +104,9 @@ function fishGeo(f){
   if(f.hum)humParts(f,{push,pos,ix,dat});
   if(f.teeth)jag(f,{push,pos,ix});
   if(f.bill||f.string||f.strings||f.lure||f.spk||f.knob)rod(f,{push,pos,ix});
-  if(!f.hum){const [t,y]=f.eye,r=f.eye[2]*(f.oar?.95:1.3),q=profAt(pr,t);const k=clamp(Math.abs(y)/(y>0?q[0]:q[1]),0,.95),ze=q[2]*Math.pow(1-k*k,.43);
-   for(const s of[1,-1]){const o=pos.length/3,c=new V3(.5-t,y,s*(ze-r*.52)),ax=new V3(.12,.1,s).normalize(),X=new V3(1,0,0).addScaledVector(ax,-ax.x).normalize(),Y=new V3().crossVectors(ax,X);
-    for(let i=0;i<=12;i++)for(let j=0;j<=24;j++){const p=i/12*1.75,a=j/24*6.2832,n=new V3().addScaledVector(ax,Math.cos(p)).addScaledVector(X,Math.sin(p)*Math.cos(a)).addScaledVector(Y,Math.sin(p)*Math.sin(a));push(c.x+n.x*r,c.y+n.y*r,c.z+n.z*r*.82,p/1.75,a,1,7,[n.x,n.y,n.z],[ax.x,ax.y,ax.z])}
+  if(!f.hum){const [t,y]=f.eye,r=f.eye[2]*1.45,q=profAt(pr,t),A0=Math.sign(y)*Math.asin(clamp(Math.pow(Math.abs(y)/(y>0?q[0]:q[1]),1.11),0,.96));
+   for(const s of[1,-1]){const o=pos.length/3,A=s>0?A0:Math.PI-A0,ax=surfN(pr,t,A),c=surfP(pr,t,A).addScaledVector(ax,-r*.40),X=new V3(1,0,0).addScaledVector(ax,-ax.x).normalize(),Y=new V3().crossVectors(ax,X);
+    for(let i=0;i<=12;i++)for(let j=0;j<=24;j++){const p=i/12*1.2,a=j/24*6.2832,n=new V3().addScaledVector(ax,Math.cos(p)).addScaledVector(X,Math.sin(p)*Math.cos(a)).addScaledVector(Y,Math.sin(p)*Math.sin(a));const dd=n.dot(ax)*r*-.38;push(c.x+n.x*r+ax.x*dd,c.y+n.y*r+ax.y*dd,c.z+n.z*r+ax.z*dd,p/1.2,a,1,7,[n.x,n.y,n.z],[ax.x,ax.y,ax.z])}
     for(let i=0;i<12;i++)for(let j=0;j<24;j++){const a=o+i*25+j;ix.push(a,a+1,a+25,a+1,a+26,a+25)}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('dat',new THREE.Float32BufferAttribute(dat,4));g.setAttribute('ax',new THREE.Float32BufferAttribute(axs,3));g.setIndex(ix);
   return fishGeoCache[f.id]=g;
@@ -113,7 +119,7 @@ void main(){vec3 p=position;float t=.5-p.x;float e=.1+.9*t*t;e=t<0.?.1:e;
  if(dat.w>.5&&dat.w<4.5)p.z+=sin(uPh*1.7+dat.x*5.+dat.y*2.)*dat.y*.007*uFl;
  float c=1./sqrt(1.+ds*ds);p.x+=p.z*ds*c*.9;p.z=p.z*c+s;n=normalize(vec3(n.x*c+n.z*ds*c,n.y,n.z*c-n.x*ds*c));
  vD=dat;vP=position;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FISH_FS=`varying vec4 vD;varying vec3 vP,vN,vW,vA,vC,vB;uniform float uLid,uSoft,uGrin,uFE,uFB,uDk,uCaus,uClr,uHumT;
+const FISH_FS=`varying vec4 vD;varying vec3 vP,vN,vW,vA,vC,vB;uniform float uTail,uEyR,uTeeth;uniform float uLid,uSoft,uGrin,uFE,uFB,uDk,uCaus,uClr,uHumT_;
 uniform vec3 uBack,uSide,uBelly,uFin,uAcc,uHead,uKey,uKeyC,uRim,uRimC;uniform float uPat,uPN,uPA,uScale,uMetal,uIrid,uMouth,uGill,uUnder,uHeadK,uEyeT,uEyeY,uLeg,uWh,uShade,uShark,uLite;
 ${DEEP}
 vec3 env(vec3 r){if(uDk>0.)return deepCol(r)*1.6+uKeyC*(smoothstep(.6,.9,dot(r,uKey))+smoothstep(.86,.97,dot(r,uRim)))*.5;vec3 c=r.y>0.?skyTex(r):mix(uHor*.6,uDeep*2.,smoothstep(0.,.35,-r.y));
@@ -166,20 +172,28 @@ vec3 uEm;void main(){uEm=vec3(0.);float part=vD.w;vec3 N=normalize(vN),V=normali
   else if(P>32.5&&P<33.5){vec2 w=vec2(t*8.,a*4.2+vD.z*.3);float z=fbm(w+vec2(fbm(w+3.),fbm(w+9.))*.9);k=smoothstep(.2,.1,abs(fract(z*7.)-.5));}
   else if(P>33.5&&P<34.5){float b=smoothstep(.075,.045,abs(a-.62+.02*sin(t*5.)))*step(t,.8);c=mix(c,uAcc,b);uEm=uAcc*b*.55;c=mix(c,vec3(.95,.06,.1),smoothstep(.55,.5,a)*smoothstep(.2,.28,a)*smoothstep(.42,.5,t));}
   else if(P>34.5&&P<35.5){float b=smoothstep(.09,.07,abs(a-.72-.1*sin(t*5.)))*step(.13,t);b=max(b,smoothstep(.09,.07,abs(a-.5-.25*sin((t-.42)*4.)))*step(.42,t));float hole=smoothstep(.0,.06,length((vec2(t,a)-vec2(.42,.62))*vec2(1.3,1.))-.09);c=mix(c,uAcc,b*hole);}
+  else if(P>40.5){vec2 e2=vec2(t,a)-vec2(uEyeT+.004,uEyeY*2.+.29);float s=smoothstep(.034,.022,length(e2*vec2(1.,.42)));float on=smoothstep(-.2,.1,sin(uTime*1.7+vD.z));c=mix(c,vec3(.9,1.,.95),s);uEm=uAcc*s*(.15+1.9*on);uEm+=uAcc*.35*smoothstep(.02,.0,abs(a-.5))*step(.2,t)*step(.6,fract(t*24.))*bodyM;}
+  else if(P>39.5){float b=smoothstep(.105,.1,abs(a-.52))*step(.2,t)*step(t,.9);vec2 g=floor(vec2(t*26.,(a-.415)*28.));float ck=mod(g.x+g.y,2.);c=mix(c,mix(vec3(.02),vec3(1.),ck),b);float rf=smoothstep(.05,.045,abs(t-.45))*step(.9,a);uEm=vec3(1.,.9,.5)*rf*1.4;}
+  else if(P>38.5){for(int i=0;i<3;i++){float x=.34+float(i)*.16;float d=length((vec2(t,a)-vec2(x,.55))*vec2(1.,.56));vec3 lc=i==0?vec3(1.,.08,.04):i==1?vec3(1.,.62,.05):vec3(.1,1.,.42);float ph=mod(floor(uTime*.55),3.);float on=1.-min(1.,abs(ph-(i==0?0.:i==1?2.:1.)));c=mix(c,vec3(.02),smoothstep(.068,.062,d));float s=smoothstep(.052,.044,d);c=mix(c,lc*(.12+on),s);uEm+=lc*(s*1.6+exp(-d*26.)*.5)*on;}}
+  else if(P>37.5){vec2 g=vec2(t*15.,a*7.);g.x+=.5*mod(floor(g.y),2.);vec2 f=abs(fract(g)-.5);float hx=max(f.x,f.y*.86+f.x*.5);float ln=smoothstep(.40,.47,hx)*bodyM;c=mix(c,vec3(.04,.03,.02),ln);h+=(.5-hx)*.02*bodyM;float ph=smoothstep(.05,.02,length((vec2(t,a)-vec2(.07,.3))*vec2(1.,.5)));uEm=vec3(.3,1.,.6)*ph*1.2;}
+  else if(P>36.5){c*=.72+.5*n1;float sc2=0.;for(int i=0;i<7;i++){float fi=float(i);vec2 o=h22(vec2(fi*3.1,vD.z*2.+7.))*vec2(.66,.5)+vec2(.2,.34);float an=1.1+fi*2.3;vec2 q4=(vec2(t,a*.5)-o*vec2(1.,.5));float l=abs(q4.x*sin(an)-q4.y*cos(an)+.02*sin(q4.x*30.+fi)),m=abs(q4.x*cos(an)+q4.y*sin(an));float w=smoothstep(.0042,.001,l)*smoothstep(.11,.05,m);sc2=max(sc2,w);}c=mix(c,uAcc,sc2*.8);h-=sc2*.003;c=mix(c,c*.72,smoothstep(.55,.8,fbm(vec2(t*26.,a*11.)))*.6);}
+  else if(P>35.5){float l1=abs(length(vP.xz*vec2(1.,.82)-vec2(.12,0.))-.17),l2=abs(length(vP.xz-vec2(.16,.0))-.08),l3=abs(abs(vP.z)-.05-.25*max(0.,.3-vP.x)*.0-.02*sin(vP.x*30.));float fl=.75+.25*step(-.7,sin(uTime*19.)*sin(uTime*2.7));float g1=smoothstep(.007,.003,l1),g2=smoothstep(.007,.003,l2),g3=smoothstep(.006,.002,l3)*step(vP.x,.1);float up=smoothstep(.45,.55,a);uEm=(uAcc*(g1*2.4+exp(-l1*55.)*.5)*fl+vec3(.15,.85,1.)*(g2*2.4+exp(-l2*55.)*.45)+vec3(1.,.8,.2)*(g3*1.6+exp(-l3*70.)*.25)*step(vP.x,.1))*up;c=mix(c,vec3(1.),max(g1,g2)*up*.7);}
   else if(P>23.5){vec2 g=vec2(t*uPN,a*20.);float d2=smoothstep(.36,.2,length((fract(g)-.5)*vec2(2.6,1.)));k=d2*smoothstep(.3,.42,a)*smoothstep(.95,.85,a)*bodyM;}
   c=mix(c,ac,clamp(k*uPA,0.,1.));if(P<13.5||P>19.5)c*=.8+.4*n2;
   // 머리
   float gb=uGill+.045*(1.-pow((a-.45)/.42,2.));float head=smoothstep(gb+.004,gb-.004,t);
   if(uGill<.01||uSoft>.5)head=0.;
   c=mix(c,mix(uHead,uBelly,smoothstep(.3,.12,a)*.7),head*uHeadK);
-  if(uGill<.01){}else if(uShark<.5){float gl=abs(t-gb);float gm=smoothstep(.06,.2,a)*smoothstep(.9,.78,a);if(uSoft>.5||(P>13.5&&P<14.5))gm*=.55;h-=smoothstep(.013,.0,gl)*gm*.0045;c*=1.-smoothstep(.006,.0,gl)*gm*.38;c*=1.-smoothstep(.028,.0,max(t-gb,0.))*step(gb,t)*gm*.4;{float nd=length((q-vec2(uEyeT*.5,uEyeY+.004))*vec2(1.,1.4));c*=1.-smoothstep(.0045,.0025,nd)*.8;float er=length(q-vec2(uEyeT,uEyeY));h+=smoothstep(.055,.03,er)*.002;c*=1.-.25*smoothstep(.05,.028,er);float pl=vor(vec2(t*34.,a*9.)+n1).x;c*=1.-head*.14*smoothstep(.2,.6,pl);}
+  if(uGill<.01){}else if(uShark<.5){float gl=abs(t-gb);float gm=smoothstep(.06,.2,a)*smoothstep(.9,.78,a);if(uSoft>.5||(P>13.5&&P<14.5))gm*=.55;h-=smoothstep(.013,.0,gl)*gm*.0045;c*=1.-smoothstep(.006,.0,gl)*gm*.38;c*=1.-smoothstep(.028,.0,max(t-gb,0.))*step(gb,t)*gm*.4;{float nd=length((q-vec2(uEyeT*.5,uEyeY+.004))*vec2(1.,1.4));c*=1.-smoothstep(.0045,.0025,nd)*.8;float er=length(q-vec2(uEyeT,uEyeY));h+=smoothstep(.055,.03,er)*.002;c*=1.-.62*smoothstep(uEyR*1.32,uEyR*.98,er);h+=smoothstep(uEyR*1.9,uEyR*1.25,er)*smoothstep(uEyR*.95,uEyR*1.15,er)*.0035;float pl=vor(vec2(t*34.,a*9.)+n1).x;c*=1.-head*.14*smoothstep(.2,.6,pl);}
    float pg=uGill*.72+.03*(1.-pow((a-.42)/.4,2.));h-=smoothstep(.006,.0,abs(t-pg))*smoothstep(.12,.25,a)*smoothstep(.7,.5,a)*.0025;
    h+=(fbm3(vec2(t*60.,a*18.))-.5)*.0012*head;}
   else{for(int i=0;i<5;i++){float g=uGill-.055+float(i)*.017;float d=abs(t-g-.008*sin(a*3.));float m=smoothstep(.2,.27,a)*smoothstep(.62,.55,a);h-=smoothstep(.004,.0,d)*m*.006;c*=1.-smoothstep(.004,.0,d)*m*.7;}h+=(n2-.5)*.004;}
   // 입
-  if(uMouth>.001){float my=mix(.44,.30,smoothstep(0.,uMouth,t))-(uShark>.5?.16:0.);float d=abs(a-my);float in_=smoothstep(uMouth+.004,uMouth-.004,t);float w=.028*(1.-.6*t/uMouth);c*=1.-smoothstep(w,w*.35,d)*in_*.82;h-=smoothstep(w*1.6,0.,d)*in_*.004;c=mix(c,uBelly*.8+uSide*.2,smoothstep(w*3.4,w*1.6,d)*smoothstep(w*1.1,w*1.7,d)*in_*.35);}
+  if(uMouth>.001){float my=mix(.44,.30,smoothstep(0.,uMouth,t))-(uShark>.5?.16:0.);float d=abs(a-my);float in_=smoothstep(uMouth+.004,uMouth-.004,t);float w=mix(.028*(1.-.6*t/uMouth),.056*(1.-.72*t/uMouth),uTeeth);{vec3 gum=mix(vec3(.02,.004,.006),vec3(.34,.09,.09),smoothstep(w*.45,w,d));float mk=smoothstep(w*1.12,w*.92,d)*in_;c=mix(c,gum,mk*uTeeth);}c*=1.-smoothstep(w,w*.35,d)*in_*.82*(1.-uTeeth*.6);h-=smoothstep(w*1.6,0.,d)*in_*.004;c=mix(c,uBelly*.8+uSide*.2,smoothstep(w*3.4,w*1.6,d)*smoothstep(w*1.1,w*1.7,d)*in_*.35);}
+  // 꼬리로 넘어가는 자리: 살이 갈라지며 지느러미 색에 섞인다
+  if(uTail>.5){float rg=.5+.5*sin(a*46.+n2*3.),e0=.982-.014*rg-.022*(1.-abs(a-.5)*2.);if(t>e0)discard;c=mix(c,mix(uFin,uBack,.35)*(.6+.4*rg),smoothstep(e0-.065,e0-.004,t)*.85);}
   // 비늘
-  float sc=0.;if(uScale>1.){float asp=.46;vec2 g=vec2(t*uScale*1.25,a*uScale*asp*(uPat>10.5?.78:1.));float px=S/uScale;float vis=smoothstep(3.,9.,px)*(1.-head)*smoothstep(1.,.93,t);
+  float sc=0.;if(uScale>1.){float asp=.46;vec2 g=vec2(t*uScale*1.25,a*uScale*asp*(uPat>10.5?.78:1.));float px=S/uScale;float vis=smoothstep(3.,9.,px)*(1.-head)*smoothstep(.97,.88,t);
     float r=floor(g.x),fx=fract(g.x);float y1=fract(g.y+.5*mod(r+1.,2.))-.5,y0=fract(g.y+.5*mod(r,2.))-.5;float d1=length(vec2(1.+fx,y1*1.75))/1.36,d0=length(vec2(fx,y0*1.75))/1.36;
     float top=step(d1,1.),d=mix(d0,d1,top);r-=top;float ed1=max(d1-1.,0.);float sd=(1.-top)*smoothstep(.22,.0,ed1);
     h+=(d*.55-smoothstep(.9,1.,d)*.35*d)*vis*.032/uScale*1.6;c*=mix(1.,(1.-.5*sd)*(1.-.45*smoothstep(.86,.99,d))*(.84+.3*d),vis);sc=d;float gv=h21(vec2(r,floor(g.y+.5*mod(r+4.,2.))));c*=mix(1.,.86+.28*gv,vis);metal*=mix(1.,.8+.4*gv,vis);}
@@ -190,13 +204,13 @@ vec3 uEm;void main(){uEm=vec3(0.);float part=vD.w;vec3 N=normalize(vN),V=normali
   metal*=smoothstep(.95,.7,a)*.6+.4;rough=mix(.36,.2,metal);if(uShark>.5)rough=.55;if(part>5.5){rough=.5;metal=0.;}
  }else if(part<4.5){float u=vD.x,v=vD.y,r=vD.z;float sp=step(r,0.);r=abs(r);float x=u*r;float ray=abs(fract(x)-.5)*2.;
   float br=abs(fract(x*2.)-.5)*2.;float rr=mix(ray,min(ray,br+.15),smoothstep(.35,.6,v));float line=smoothstep(.35,.95,rr);
-  c=mix(uFin,mix(uFin,uBack,.5),smoothstep(.5,0.,v)*.8);c*=.5+.65*line;c=mix(c,uFin*1.25,smoothstep(.7,1.,v)*.35);
+  c=mix(uFin,mix(uFin,uBack,.5),smoothstep(.5,0.,v)*.8);c*=.5+.65*line;if(part<2.5)c=mix(c,mix(uBack,uSide,part>1.5?.45:.15)*.9,smoothstep(.2,.0,v)*.75);c=mix(c,uFin*1.25,smoothstep(.7,1.,v)*.35);
   if(uPat>1.5&&uPat<3.5||uPat>5.5&&uPat<6.5||uPat>3.5&&uPat<4.5){float d=smoothstep(.62,.75,vn(vec2(u*r*.7,v*6.)));c=mix(c,uPat>5.5?vec3(.02):uAcc,d*.6);}
   if(uFE>2.5)c=mix(c,vec3(.012),smoothstep(.6,.68,v));else if(uFE>.5&&uFE<1.5&&part<2.5){c=mix(c,vec3(.01),smoothstep(.62,.72,v));c=mix(c,vec3(1.),smoothstep(.9,.93,v));}if(uFE>1.5&&part<2.5){c=mix(c,vec3(.1,.75,.85),smoothstep(.55,.65,v)*smoothstep(.92,.86,v));}
   if(uFB>.5){float bb=smoothstep(.35,.5,abs(fract(v*5.+.15*sin(u*9.))-.5)*2.);c=mix(uFin,uAcc,bb)*(.6+.5*line);}if(uPat>23.5&&uPat<24.5&&part<1.5){vec2 g=vec2(u*26.,v*9.);c=mix(c,vec3(.01,.02,.12),smoothstep(.34,.2,vor(g).x)*.85);}
   if(uWh>.5&&part<2.5)c=mix(c,vec3(.95,.93,.88),smoothstep(.09,.03,u));if(part>2.5&&part<3.5)c=uAcc;if(part>3.5)c=uFin*1.1;
   if(uPat<.5&&uLeg<.5&&uMetal>.8&&part<1.5)c=mix(c,uAcc,.12);
-  if(uShark>.5){float tip=uFE>2.5?smoothstep(.6,.68,v):0.;c=mix(uFin,vec3(.012),tip)*(.8+.4*fbm(vP.xy*60.));alpha=1.;}else{alpha=mix(.97,.5,smoothstep(.05,.9,v))*mix(.62,1.,line);if(part>3.5)alpha=1.;alpha*=1.-smoothstep(.93,1.,v)*(.35+.65*(1.-line))*step(part,2.5);}
+  if(uShark>.5){float tip=uFE>2.5?smoothstep(.6,.68,v):0.;c=mix(uFin,vec3(.012),tip)*(.8+.4*fbm(vP.xy*60.));alpha=1.;}else{alpha=mix(.97,.5,smoothstep(.05,.9,v))*mix(.62,1.,line);if(part>3.5)alpha=1.;alpha=mix(alpha,1.,smoothstep(.22,.02,v));alpha*=1.-smoothstep(.93,1.,v)*(.35+.65*(1.-line))*step(part,2.5);}
   h=0.;rough=.4;metal*=.3;spec=.55;tl=.6;if(uShark>.5)tl=0.;
   if(uSoft>.5){alpha=max(alpha,.86);tl=.35;}
  }else if(part<5.5){c=vD.z>.5&&uSoft>.5?vec3(.95):mix(uBack,uSide,.4);if(vD.z>1.5){c=uAcc;uEm=uAcc*(1.7+.5*sin(uTime*2.3));}rough=.5;metal=0.;}
@@ -235,7 +249,7 @@ vec3 uEm;void main(){uEm=vec3(0.);float part=vD.w;vec3 N=normalize(vN),V=normali
  o*=uShade;gl_FragColor=vec4(o,alpha);}`;
 function fishMesh(f,under){
   const h=f.head||f.back;const u={uPh:{value:rnd(9)},uAm:{value:.05},uK:{value:f.k*.55},uBend:{value:0},uFl:{value:1},uBack:{value:col(f.back)},uSide:{value:col(f.side)},uBelly:{value:col(f.belly)},uFin:{value:col(f.fin)},uAcc:{value:col(f.acc)},uHead:{value:col(h)},uHeadK:{value:f.head?1:.0},
-   uPat:{value:f.pat},uPN:{value:f.patN},uPA:{value:f.patA},uScale:{value:f.scale},uMetal:{value:f.metal},uIrid:{value:f.irid},uMouth:{value:f.mouth},uGill:{value:f.gill},uEyeT:{value:f.eye[0]},uEyeY:{value:f.eye[1]},uUnder:{value:under?1:0},uLeg:{value:f.legend?1:0},uWh:{value:f.wh?1:0},uShark:{value:f.shark?1:0},uShade:{value:1},uLid:{value:f.sleep?0:1},uSoft:{value:f.soft?1:0},uGrin:{value:f.hum&&f.hum.grin?1:0},uFE:{value:f.finEdge||0},uFB:{value:f.finBand||0},uDk:{value:0},uCaus:{value:0},uClr:{value:G.place&&G.place.bed?.55:0},...DU,uLite:{value:G.place&&G.place.id==='ice'?1:0},
+   uPat:{value:f.pat},uPN:{value:f.patN},uPA:{value:f.patA},uScale:{value:f.scale},uMetal:{value:f.metal},uIrid:{value:f.irid},uMouth:{value:f.mouth},uGill:{value:f.gill},uEyeT:{value:f.eye[0]},uEyeY:{value:f.eye[1]},uUnder:{value:under?1:0},uLeg:{value:f.legend?1:0},uWh:{value:f.wh?1:0},uShark:{value:f.shark?1:0},uShade:{value:1},uLid:{value:f.sleep?0:1},uTail:{value:f.tail?1:0},uEyR:{value:f.eye[2]*1.45*.74},uTeeth:{value:f.teeth?1:0},uSoft:{value:f.soft?1:0},uGrin:{value:f.hum&&f.hum.grin?1:0},uFE:{value:f.finEdge||0},uFB:{value:f.finBand||0},uDk:{value:0},uCaus:{value:0},uClr:{value:G.place&&G.place.bed?.55:0},...DU,uLite:{value:G.place&&G.place.id==='ice'?1:0},
    uKey:{value:new V3(-.45,.62,.64).normalize()},uKeyC:{value:col('#fff')},uRim:{value:new V3(.7,.35,-.6).normalize()},uRimC:{value:col('#fff')}};
   if(under){u.uKey.value=U.uSun.value;u.uKeyC.value=U.uSunC.value.clone().multiplyScalar(U.uSunI.value*.6+.35);u.uRim.value.set(.2,.9,.3).normalize();u.uRimC.value=U.uAmb.value.clone().multiplyScalar(2.2).add(U.uGlow.value.clone().multiplyScalar(.5))}
   const m=new THREE.Mesh(fishGeo(f),mat(FISH_VS,FISH_FS,u,{side:THREE.DoubleSide,transparent:true}));m.frustumCulled=false;m.u=u;m.f=f;if(under){m.layers.set(1);m.renderOrder=7}return m;

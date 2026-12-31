@@ -12,7 +12,7 @@ Object.assign(P,{
  paddle:[[0,.007,.007,.05],[.06,.009,.009,.056],[.16,.011,.011,.046],[.24,.03,.022,.036],[.31,.062,.056,.05],[.46,.078,.074,.058],[.66,.062,.06,.044],[.86,.036,.034,.022],[1,.028,.026,.01]],
 });
 (()=>{
- const base=PLACES.map((_,i)=>FISH.filter(f=>f.place===i&&!f.legend));
+ const base=globalThis.FBASE=PLACES.map((_,i)=>FISH.filter(f=>f.place===i&&!f.legend));
  const S_={ // 지느러미 배치
   trout:{prof:P.trout,scale:72,dor:[.42,.57,[.8,1,.7,.45],.45,.12],adip:.8,anal:[.68,.8,[.9,1,.5],.5,.1],tail:['fork',.18,.58,0],jump:.6},
   carp:{prof:P.carp,scale:30,mouth:.035,dor:[.34,.74,[.9,1,.8,.65,.6,.5],.35,.13],anal:[.72,.83,[.7,1,.6],.5,.11],tail:['fork',.22,.6,0]},
@@ -31,7 +31,7 @@ Object.assign(P,{
   snake:{prof:P.snake,scale:50,mouth:.07,eye:[.075,.026,.014],dor:[.3,.95,[.7,.9,.9,1,.8],.35,.07],anal:[.5,.94,[.7,.95,1,.7],.35,.06],tail:['round',.15,.5,0],swim:1.3,k:9},
  };
  const N=(place,r,id,name,len,sh,col,note,o={})=>{const b=base[place],i=Math.min(3,Math.floor(r)),u=r-i,mix=k=>b[i][k]+(b[i+1][k]-b[i][k])*u;
-  const f=F(place,id,name,Math.max(6,Math.round(Math.exp(Math.log(b[i].price)*(1-u)+Math.log(b[i+1].price)*u))),len,+mix('str').toFixed(2),{...S_[sh],back:col[0],side:col[1],belly:col[2],fin:col[3],acc:col[4],...o,note});f.n2=1;FISH.push(f)};
+  const f=F(place,id,name,Math.max(6,Math.round(Math.exp(Math.log(b[i].price)*(1-u)+Math.log(b[i+1].price)*u))),len,+mix('str').toFixed(2),{...S_[sh],back:col[0],side:col[1],belly:col[2],fin:col[3],acc:col[4],...o,note});f.n2=1;FISH.push(f)};globalThis.addFish=N;
  /* 새벽 호수 */
  N(0,.15,'chub','버들치',[7,14],'small',['#5a5638','#b9a878','#f4ecd4','#a89a68','#2c2818'],'물이 나빠지면 가장 먼저 떠난다.',{pat:2,patN:30,patA:.6});
  N(0,.35,'bitter','각시붕어',[4,9],'deep',['#4a6a5a','#e2a8a0','#ffe4d4','#ff6a4a','#2f7fd0'],'조개 속에 알을 맡긴다.',{pat:32,patA:.7,irid:.6,metal:.45,scale:24});

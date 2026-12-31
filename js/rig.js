@@ -3,8 +3,8 @@
 const std=o=>new THREE.MeshStandardMaterial(o);
 const cyl=(r1,r2,h,m,n=28,ax)=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);if(ax==='x')e.rotation.z=Math.PI/2;if(ax==='z')e.rotation.x=Math.PI/2;return e};
 const lathe=(pts,m,n=36)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new V2(p[0],p[1])),n),m);
-const REEL_C=[['#c08a3e','#5e3a16',.34],['#17181b','#8d9097',.3],['#cfd4da','#2a2d33',.2],['#a3121c','#d8b26a',.22],['#f3efe6','#c9a45c',.12]];
-const LINE_C=['#dfe8e4','#c9f0dc','#ffd76a','#ff7a5c','#d6e4ff'];
+const REEL_C=[['#c08a3e','#5e3a16',.34],['#17181b','#8d9097',.3],['#cfd4da','#2a2d33',.2],['#a3121c','#d8b26a',.22],['#f3efe6','#c9a45c',.12],['#123a7a','#7fd8ff',.14]];
+const LINE_C=['#dfe8e4','#c9f0dc','#ffd76a','#ff7a5c','#d6e4ff','#ffd98a'];
 const strand=(c)=>{const t=cvs(128,128,(k)=>{k.fillStyle=c;k.fillRect(0,0,128,128);for(let i=0;i<32;i++){k.fillStyle='rgba(0,0,0,.42)';k.fillRect(0,i*4,128,1.3);k.fillStyle='rgba(255,255,255,.3)';k.fillRect(0,i*4+2,128,.8)}});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1.5);return t};
 function makeReel(lv,lineLv=0){ // 양축 릴. 축은 x, 손잡이는 오른쪽
   const [a,b,ro]=REEL_C[lv],g=new THREE.Group(),A=std({color:a,metalness:1,roughness:ro}),B=std({color:b,metalness:1,roughness:.3}),K=std({color:'#111214',metalness:.2,roughness:.5}),S=std({color:'#d9dde2',metalness:1,roughness:.18});
@@ -24,18 +24,18 @@ function makeReel(lv,lineLv=0){ // 양축 릴. 축은 x, 손잡이는 오른쪽
   const ft=new THREE.Mesh(new THREE.CapsuleGeometry(.007,.085,4,12),S);ft.scale.set(1.2,1,.45);ft.rotation.x=0;ft.position.set(0,0,-.054);g.add(ft); // 발은 -z 쪽
   g.traverse(o=>{o.layers.set(0)});return g;
 }
-const FLOAT_C=[['#b98a55','#f0e2c4','#ff5a2a'],['#c8201c','#f8f3ea','#ff5a2a'],['#1c5a66','#e8c86a','#ffef5a'],['#0d1c22','#29e0c0','#4dffd8'],['#fdf6e0','#ffd36a','#fff0b0']];
+const FLOAT_C=[['#b98a55','#f0e2c4','#ff5a2a'],['#c8201c','#f8f3ea','#ff5a2a'],['#1c5a66','#e8c86a','#ffef5a'],['#0d1c22','#29e0c0','#4dffd8'],['#fdf6e0','#ffd36a','#fff0b0'],['#cfd8f0','#5a6ab8','#bfe0ff']];
 function makeFloat(lv){
   const [a,b,c]=FLOAT_C[lv],g=new THREE.Group();const bt=cvs(16,256,(k)=>{const w=(y0,y1,q)=>{k.fillStyle=q;k.fillRect(0,y0,16,y1-y0)};w(0,256,a);if(lv===0)for(let i=0;i<60;i++){k.fillStyle=`rgba(80,45,20,${rnd(.18)})`;k.fillRect(rnd(16),0,1,256)}w(70,78,b);w(86,120,b);w(128,132,b);if(lv===2)for(let i=0;i<7;i++)w(150+i*9,154+i*9,'#0c2c34')});
-  const body=lathe([[0,-.17],[.006,-.165],[.012,-.13],[.03,-.07],[.046,0],[.049,.035],[.043,.07],[.024,.105],[.009,.125],[0,.127]],std({map:bt,roughness:.16,metalness:lv===4?.6:0}),32);
+  const body=lathe([[0,-.17],[.006,-.165],[.012,-.13],[.03,-.07],[.046,0],[.049,.035],[.043,.07],[.024,.105],[.009,.125],[0,.127]],std({map:bt,roughness:.16,metalness:lv>3?.6:0}),32);
   const glow=lv>=3?3.2:.55;const T=(col1,y,h)=>{const m=cyl(.0075,.0075,h,std({color:col1,emissive:col1,emissiveIntensity:glow,roughness:.4}),12);m.position.y=y;g.add(m)};
   T(c,.35,.05);T('#f8f8f0',.31,.03);T(c,.275,.04);T('#17181a',.235,.04);T('#f8f8f0',.19,.05);T(c,.145,.04);const tip=new THREE.Mesh(new THREE.SphereGeometry(.0105,14,12),std({color:c,emissive:c,emissiveIntensity:glow*1.4}));tip.position.y=.378;g.add(tip);
   const st=cyl(.004,.003,.2,std({color:'#222',metalness:.6,roughness:.4}),8);st.position.y=-.26;g.add(body,st);
   if(lv>=3){const l=new THREE.PointLight(c,.8,3,2);l.position.y=.3;l.layers.enableAll();g.add(l)}
   return g;
 }
-function makeSpool(lv){const g=new THREE.Group(),K=std({color:['#e8e4da','#1c1e22','#d9b24a','#8f1c22','#eef2ff'][lv],roughness:.28,metalness:lv>1?.7:.05}),t=strand(LINE_C[lv]);t.repeat.set(1,3);
-  const l=lathe([[0,-.055],[.07,-.055],[.078,-.04],[.08,0],[.078,.04],[.07,.055],[0,.055]],std({map:t,bumpMap:t,bumpScale:2,roughness:.42,metalness:lv===4?.5:0,emissive:lv===4?'#6f8fff':'#000',emissiveIntensity:.25}),72);g.add(l);
+function makeSpool(lv){const g=new THREE.Group(),K=std({color:['#e8e4da','#1c1e22','#d9b24a','#8f1c22','#eef2ff','#1c1408'][lv],roughness:.28,metalness:lv>1?.7:.05}),t=strand(LINE_C[lv]);t.repeat.set(1,3);
+  const l=lathe([[0,-.055],[.07,-.055],[.078,-.04],[.08,0],[.078,.04],[.07,.055],[0,.055]],std({map:t,bumpMap:t,bumpScale:2,roughness:.42,metalness:lv>3?.5:0,emissive:lv===4?'#6f8fff':lv===5?'#ff8a1c':'#000',emissiveIntensity:.25}),72);g.add(l);
   for(const s of[-1,1]){const p=lathe([[.022,0],[.092,0],[.096,.004],[.096,.009],[.09,.013],[.06,.0115],[.034,.016],[.022,.016],[.022,0]],K,72);if(s<0)p.rotation.x=Math.PI;p.position.y=s*.056;g.add(p);for(let i=0;i<6;i++){const q=i/6*6.283,h=cyl(.0085,.0085,.0155,std({color:'#0c0d0f',roughness:.9}),18);h.position.set(Math.cos(q)*.05,s*.062,Math.sin(q)*.05);g.add(h)}}
   g.rotation.set(.0,0,1.15);const w=new THREE.Group();w.add(g);return w}
 

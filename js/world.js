@@ -55,10 +55,10 @@ const leafTex=()=>cvs(1024,1024,(c,W,H)=>{for(let v=0;v<4;v++){const cx=128+v*25
 let _tt={};
 function makeTrees(P,land){
   const g=new THREE.InstancedBufferGeometry(),b=new THREE.PlaneGeometry(1,1);b.translate(0,.5,0);g.index=b.index;g.attributes.position=b.attributes.position;g.attributes.uv=b.attributes.uv;
-  const o=[],s=[],pine=P.trees==='pine',N=pine?1500:P.trees==='cyp'?620:P.trees==='palm'?700:P.trees==='dead'?380:420,cy=P.trees==='cyp',pa=P.trees==='palm';let tr=0;
+  const o=[],s=[],pine=P.trees==='pine',N=pine?1500:P.trees==='maple'?1300:P.trees==='cyp'?620:P.trees==='palm'?700:P.trees==='dead'?380:420,cy=P.trees==='cyp',pa=P.trees==='palm';let tr=0;
   while(o.length/3<N&&tr++<N*12){const a=rnd(-1.45,1.45),r=land.shoreR*rnd(.5,1)+Math.pow(Math.random(),1.7)*(pine?230:150),x=Math.sin(a)*r,z=-Math.cos(a)*r,y=land.H(x,z);
-   if(y<(cy?-1.6:pa?.7:.35)||y>(pine?46:20)||r<34)continue;if(jf(x*.03+4,z*.03)<(pine?.36:.42))continue;
-   const h=pine?4.5+12*Math.pow(jn(x*.21,z*.21),1.3)*rnd(.6,1.25):cy?rnd(9,17):pa?rnd(6,10):rnd(4,8.5);o.push(x,y-.5,z);s.push(h*(pine?.46:.62)*rnd(.85,1.15),h,Math.random()*4|0,rnd(.75,1.15))}
+   if(y<(cy?-1.6:pa?.7:.35)||y>(pine?46:P.trees==='maple'?64:20)||r<34)continue;if(jf(x*.03+4,z*.03)<(pine?.36:.42))continue;
+   const h=pine?4.5+12*Math.pow(jn(x*.21,z*.21),1.3)*rnd(.6,1.25):P.trees==='maple'?rnd(5,10):cy?rnd(9,17):pa?rnd(6,10):rnd(4,8.5);o.push(x,y-.5,z);s.push(h*(pine?.46:.62)*rnd(.85,1.15),h,Math.random()*4|0,rnd(.75,1.15))}
   if(P.id==='lagoon')for(const [ix,iz,R,h] of ISLES)for(let i=0;i<(R>5?26:3);i++){const a=rnd(6.28),r=Math.sqrt(Math.random())*R*.72,x=Math.cos(a)*r,z=Math.sin(a)*r,y=isleH(x,z,R,h);if(y<.45)continue;const H=rnd(4.5,8.5)*(R>5?1:.6);o.push(ix+x,y-.15,iz+z);s.push(H*.72,H,Math.random()*4|0,rnd(.85,1.15))}
   // 멀리 있는 것부터
   const id=[...Array(o.length/3).keys()].sort((i,j)=>Math.hypot(o[j*3],o[j*3+2])-Math.hypot(o[i*3],o[i*3+2])),O=[],S=[];for(const i of id){O.push(o[i*3],o[i*3+1],o[i*3+2]);S.push(...s.slice(i*4,i*4+4))}
@@ -173,7 +173,7 @@ function makeBase(P){
     const br=new THREE.MeshStandardMaterial({color:'#c9a45c',metalness:1,roughness:.28});const cl=new THREE.Mesh(new THREE.CapsuleGeometry(.024,.24,6,12),br);cl.rotation.z=Math.PI/2;cl.position.set(0,hy(.84)+.05,zz(.84));g.add(cl);for(const s of[-.06,.06]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.016,.022,.09,10),br);q.position.set(s,hy(.84)+.01,zz(.84));g.add(q)}
     g.add(rope([[-.1,hy(.84)+.05,zz(.84)+.03],[.02,hy(.84)+.09,zz(.84)-.03],[.12,hy(.84)+.05,zz(.84)+.04],[-.03,hy(.84)+.01,zz(.84)+.09],[-.2,hy(.76)-.02,zz(.76)],[-.38,hy(.7)-.02,zz(.7)],[-.3,hy(.63)-.02,zz(.63)],[-.1,hy(.66)-.02,zz(.66)],[-.22,hy(.72)-.0,zz(.72)]],.015));
     const L=lantern();L.position.set(.34,hy(.75)-.03,zz(.77));L.scale.setScalar(.92);g.add(L);g.lantern=L;
-  }else if(P.base!=='ice'){base2(P,g)}else{
+  }else if(P.base==='ledge'||P.base==='roof'){base3(P,g)}else if(P.base!=='ice'){base2(P,g)}else{
     const N=90,M=64,geo=new THREE.PlaneGeometry(26,11,N,M);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;
     for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i)-1.2;const e=-4.1+1.5*(jf(x*.55+3,1.7)-.5)-Math.abs(x)*.12+.5*(jf(x*2.3,8)-.5),d=z-e;
       const k=smooth(-.12,.13,d);let y=lerp(-1.6,.72+.34*jf(x*.8,z*.8)+.1*jf(x*4,z*4),k);if(d<0&&d>-1.1){z=e-.05-(jf(x*3,2)*.12)}p.setXYZ(i,x,y+Math.abs(x)*.05,z)}
@@ -223,18 +223,18 @@ function makeBirds(P){
    vec3 w=o+(r*p.x+f*p.z+vec3(0.,p.y,0.))*mix(.75,.3,uB.w);vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,'varying vec3 vW;void main(){gl_FragColor=vec4(fogIt(uAmb*.22,vW),1.);}',{uB:G.birdU||(G.birdU={value:new V4(0,0,0,0)})},{side:THREE.DoubleSide}));m.frustumCulled=false;return m;
 }
 /* ---- 물방울 ---- */
-const drops=(()=>{const N=1500,g=new THREE.BufferGeometry(),p=new Float32Array(N*3).fill(-99),v=new Float32Array(N*3),l=new Float32Array(N),s=new Float32Array(N);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('s',new THREE.BufferAttribute(s,1));
-  const m=new THREE.Points(g,mat('uniform float uPx;attribute float s;varying float vS;void main(){vec4 q=viewMatrix*vec4(position,1.);vS=s;gl_Position=projectionMatrix*q;gl_PointSize=clamp(s*uPx/-q.z,1.,34.);}',
-   'varying float vS;void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;float rim=smoothstep(.35,1.,r);float hl=smoothstep(.45,.0,length(q-vec2(-.3,-.35)));vec3 c=mix(uHor,uMid,.4)*(.3+rim*.75)+uSunC*uSunI*hl*.8+uGlow*(.5+rim)*1.2;float a=(.3+rim*.55+hl)*smoothstep(1.,.82,r);gl_FragColor=vec4(c,clamp(a,0.,1.));}',{uPx:U.uPx},{transparent:true,depthWrite:false}));
+const drops=(()=>{const N=1500,g=new THREE.BufferGeometry(),p=new Float32Array(N*3).fill(-99),v=new Float32Array(N*3),l=new Float32Array(N),s=new Float32Array(N);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('s',new THREE.BufferAttribute(s,1));g.setAttribute('v',new THREE.BufferAttribute(v,3));
+  const m=new THREE.Points(g,mat('uniform float uPx;attribute float s;attribute vec3 v;varying float vS,vL;varying vec2 vD;void main(){vec4 q=viewMatrix*vec4(position,1.);vS=s;vec2 sv=(mat3(viewMatrix)*v).xy;float sp=length(sv);vD=sp>.01?sv/sp:vec2(0.,1.);vL=1.+min(sp*.34,2.2);gl_Position=projectionMatrix*q;gl_PointSize=clamp(s*vL*uPx/-q.z,1.,64.);}',
+   'varying float vS,vL;varying vec2 vD;void main(){vec2 q=gl_PointCoord*2.-1.;vec2 d=vec2(vD.x,-vD.y);float al=dot(q,d);q=vec2(dot(q,vec2(-d.y,d.x))*vL*(1.+.35*al),al);float r=length(q);if(r>1.)discard;float rim=smoothstep(.35,1.,r);float hl=smoothstep(.45,.0,length(q-vec2(-.3,-.35)));vec3 c=mix(uHor,uMid,.4)*(.3+rim*.75)+uSunC*uSunI*hl*.8+uGlow*(.5+rim)*1.2;float a=(.3+rim*.55+hl)*smoothstep(1.,.82,r);gl_FragColor=vec4(c,clamp(a,0.,1.));}',{uPx:U.uPx},{transparent:true,depthWrite:false}));
   m.frustumCulled=false;m.renderOrder=15;G.scene.add(m);let i=0;
   return {emit(x,y,z,n,pw,sz=.03,dx=0,dz=0){for(let k=0;k<n;k++){const a=rnd(6.283),r=Math.random(),h=pw*(.45+Math.random()*.75);p[i*3]=x+Math.cos(a)*r*.12*pw*.4;p[i*3+1]=y;p[i*3+2]=z+Math.sin(a)*r*.12*pw*.4;v[i*3]=Math.cos(a)*r*pw*.42+dx;v[i*3+1]=h;v[i*3+2]=Math.sin(a)*r*pw*.42+dz;s[i]=sz*(.35+Math.random()**2*1.3);l[i]=1;i=(i+1)%N}},
-   step(dt){let live=0;for(let k=0;k<N;k++){if(!l[k])continue;live++;v[k*3+1]-=9.8*dt;p[k*3]+=v[k*3]*dt;p[k*3+1]+=v[k*3+1]*dt;p[k*3+2]+=v[k*3+2]*dt;if(p[k*3+1]<-.02&&v[k*3+1]<0){l[k]=0;p[k*3+1]=-99;if(Math.random()<.04)ripple(p[k*3],p[k*3+2],.18)}}m.visible=live>0;g.attributes.position.needsUpdate=true;g.attributes.s.needsUpdate=true}};
+   step(dt){let live=0;for(let k=0;k<N;k++){if(!l[k])continue;live++;v[k*3+1]-=9.8*dt;p[k*3]+=v[k*3]*dt;p[k*3+1]+=v[k*3+1]*dt;p[k*3+2]+=v[k*3+2]*dt;if(p[k*3+1]<-.02&&v[k*3+1]<0){l[k]=0;p[k*3+1]=-99;drops.onLand&&drops.onLand(p[k*3],p[k*3+2],s[k]);if(Math.random()<.03)ripple(p[k*3],p[k*3+2],.18)}}m.visible=live>0;g.attributes.position.needsUpdate=true;g.attributes.s.needsUpdate=true;g.attributes.v.needsUpdate=true}};
 })();
 /* 물기둥: 떨어지는 순간의 왕관 */
 const crowns=(()=>{const g=new THREE.CylinderGeometry(1,.62,1,48,10,true);g.translate(0,.5,0);const L=[];for(let i=0;i<4;i++){const m=new THREE.Mesh(g,mat('uniform float uA;varying vec2 vUv;varying vec3 vN2,vV;float h(float n){return fract(sin(n*91.7)*4375.5);}void main(){vUv=uv;vec3 p=position;float a=uv.x*48.;float i=floor(a),f=fract(a);float hh=mix(h(i),h(mod(i+1.,48.)),f*f*(3.-2.*f));p.y*=.7+hh*.45;float o=1.+uA*1.1*uv.y+.25*uv.y*uv.y;p.xz*=o;vec4 w=modelMatrix*vec4(p,1.);vN2=normalize(vec3(position.x,.3,position.z));vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
    'uniform float uA;varying vec2 vUv;varying vec3 vN2,vV;void main(){float n=fbm3(vec2(vUv.x*34.,vUv.y*2.6-uA*2.));float a=smoothstep(.2+uA*.55+vUv.y*.35,.75,n+.15)*(1.-uA);a*=smoothstep(1.,.45,vUv.y);float f=pow(1.-abs(dot(normalize(vN2),vV)),1.5);vec3 c=mix(uHor,uMid,.45)*(.45+.6*f)+uSunC*uSunI*.12*n+uGlow*.9;gl_FragColor=vec4(c,a*(.45+.5*f));}',{uA:{value:1}},{transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;m.renderOrder=14;G.scene.add(m);L.push(m)}let i=0;
   return {go(x,z,s){const m=L[i];i=(i+1)%4;m.position.set(x,-.02,z);m.userData={s,a:0};m.visible=true},step(dt){for(const m of L)if(m.visible){const u=m.userData;u.a+=dt/(.45+u.s*.35);if(u.a>=1){m.visible=false;continue}const h=Math.sin(Math.min(u.a*1.15,1)*Math.PI)*u.s;m.scale.set(u.s*.4,Math.max(h*1.15,.01),u.s*.4);m.material.uniforms.uA.value=u.a}}}})();
-function splash(x,z,s){ // s: .2 작음 ~ 2 큼
+let splash=function(x,z,s){ // s: .2 작음 ~ 2 큼
   drops.emit(x,.02,z,Math.min(150,18+s*60),1.6+s*2.1,.022+s*.016);crowns.go(x,z,s*.75);ripple(x,z,Math.min(1.6,.5+s*.6));if(s>.7)setTimeout(()=>ripple(x,z,.9),180)}
 
 /* ---- 장소 조립 ---- */
@@ -248,7 +248,7 @@ function loadPlace(i){
     const L=makeLight();L.position.set(-34,5.6,-118);g.add(L);g.beam=L.beam}
   if(P.id==='ice'){const m=iceMat();[[-14,-42,6,7],[-22,-58,9,13],[13,-36,4,3.4],[22,-66,11,10],[4,-120,20,17],[-7,-27,1.7,.8],[8.5,-24,1.3,.6],[-3.6,-52,2,1],[-9,-17,.9,.4],[7,-15,.7,.3]].forEach((r,k)=>{const e=new THREE.Mesh(rockGeo(k*5.3+2,1),m);e.position.set(r[0],r[3]*.1,r[1]);e.scale.set(r[2],r[3],r[2]*.8);e.rotation.y=k*1.7;e.userData.bob=k;g.add(e);(g.bergs=g.bergs||[]).push(e)})}
   if(P.id==='lake'){const m=rockMat();[[-5.2,-10,.8,.5],[-6.2,-11.5,1.2,.8],[6.4,-13,1,.55],[-9,-21,1.7,.9]].forEach((r,k)=>{const e=new THREE.Mesh(rockGeo(k*2.7+4),m);e.position.set(r[0],.02,r[1]);e.scale.set(r[2],r[3],r[2]);g.add(e)})}
-  if(P.id==='swamp')makeSwamp(g);if(P.id==='lagoon')makeLagoon(g);if(P.id==='rad')makeRad(g);if(P.id==='dream')makeDream(g);
+  if(P.id==='swamp')makeSwamp(g);if(P.id==='lagoon')makeLagoon(g);if(P.id==='rad')makeRad(g);if(P.id==='dream')makeDream(g);if(P.id==='gorge')makeGorge(g);if(P.id==='city')makeCity(g);
   g.base=makeBase(P);g.add(g.base);g.add(makeMist(P));g.add(makeAir(P));g.add(makeBirds(P));
   G.scene.add(g);G.pg=g;U.uPx.value=innerHeight*Math.min(devicePixelRatio||1,2)*G.q*.9;
 }
@@ -257,6 +257,6 @@ function worldStep(dt,t){
   if(g.base.lantern){const f=.86+.1*Math.sin(t*9.1)+.08*Math.sin(t*23.7)*Math.sin(t*5);g.base.lantern.light.intensity=2.6*f;g.base.lantern.flame.scale.set(1,1.6+f*.35,1)}
   if(g.base.userData.kind==='boat'){const a=G.place.id==='sea'?1:.22;g.base.position.y=waveY(0,-2)*.7;g.base.rotation.set(Math.sin(t*.8)*.012*a,0,Math.sin(t*.62)*.016*a);G.sway=[Math.sin(t*.8)*.006*a,Math.sin(t*.62)*.009*a,g.base.position.y*.6]}else G.sway=[0,0,0];
   if(g.beam)g.beam.rotation.y=t*.42;
-  world2Step(g,t);
+  world2Step(g,t);if(g.fall||g.rain)world3Step(g,t,dt);
   if(g.bergs)for(const b of g.bergs)b.rotation.z=Math.sin(t*.3+b.userData.bob)*.012;
 }
