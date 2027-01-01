@@ -22,7 +22,7 @@ const shop=(()=>{
     // 4 바늘 칸: 초록 판에 걸린 바늘
     for(let r=0;r<2;r++)SC.add(box(1.62,.6,.03,std({color:'#1c4a3a',roughness:.95}),W*4,.76+r*.74,-1.2));for(let r=0;r<2;r++)for(let i=0;i<7;i++){const q=makeHook((i+r*2)%6);put(q,W*4-.62+i*.21,.76+r*.74,-1.14,.3,rnd(-.2,.2))}
     // 5 아이템 칸
-    ['chum','leader','shine','bell','gold','chum'].forEach((k,i)=>put(makeItem(k),W*5-.55+(i%3)*.55,(i<3?.6:1.34)+(k==='chum'?.0:.03),-1.0,.42,rnd(-.4,.4)));
+    ['chum','bomb','bell','bolt','puff','trap','leader','gold','mask','rake','shine','twin'].forEach((k,i)=>put(makeItem(k),W*5-.66+(i%4)*.44,.6+(i/4|0)*.74,-1.0,.33,rnd(-.4,.4)));
     // 전구
     const cord=std({color:'#0c0a08',roughness:.8}),hot=new THREE.MeshBasicMaterial({color:new THREE.Color(9,5.2,2)}),gl=new THREE.MeshPhysicalMaterial({color:'#ffd9a0',transparent:true,opacity:.18,roughness:.05,depthWrite:false});for(let i=0;i<TABS.length+1;i++){const b=new THREE.Group();b.add(me(new THREE.CylinderGeometry(.006,.006,1.6,6),cord,0,.95,0),me(new THREE.CylinderGeometry(.032,.036,.1,20),br,0,.13,0),me(new THREE.SphereGeometry(.075,28,20),gl),tubeOf([[-.02,.05,0],[-.028,-.02,0],[-.01,.02,.01],[0,-.03,0],[.01,.02,-.01],[.028,-.02,0],[.02,.05,0]],.0035,hot,40,6));b.position.set(i*W-.38,1.13,-.45);b.scale.setScalar(1.15);SC.add(b);bulbs.push(b)}
     // 간판

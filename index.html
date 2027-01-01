@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@500;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body class="load">
 <canvas id="gl"></canvas>
@@ -27,10 +27,14 @@
  <button data-p="gear"><img alt=""><span>상점</span><em hidden></em></button>
  <button data-p="quest"><img alt=""><span>부탁</span><em hidden></em></button>
 </nav>
+<div id="tags" aria-hidden="true"></div>
 <div id="items"></div>
+<button id="trap"></button>
+<button id="zap" aria-label="번개 병"><img src="img/i-bolt.webp" alt=""><span>벼락</span></button>
 <div id="toast"><img src="img/medal2.webp" alt=""><p></p></div>
 <section id="intro"><button id="go" aria-label="낚시 시작"></button></section>
 <section id="catch"><div><h2></h2><p class="new"></p><dl></dl><p class="note"></p><button class="big">살림망에 담기</button></div></section>
+<section id="haul"><div><h2></h2><div class="fs"></div><p></p><button class="big">모두 살림망에 담기</button></div></section>
 <section id="sheet"><button class="x" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button><div id="body"></div></section>
 <div id="boss" aria-live="polite"><span></span><b></b></div>
 <p id="skip">누르면 넘어간다</p>
@@ -38,24 +42,26 @@
 <div id="dev"></div>
 <div id="ld"><b>SLACK TIDE</b><i><u></u></i></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/data.js?v=4"></script>
-<script src="js/data2.js?v=4"></script>
-<script src="js/data3.js?v=4"></script>
-<script src="js/gfx.js?v=4"></script>
-<script src="js/world.js?v=4"></script>
-<script src="js/world2.js?v=4"></script>
-<script src="js/world3.js?v=4"></script>
-<script src="js/fx.js?v=4"></script>
-<script src="js/fish.js?v=4"></script>
-<script src="js/rig.js?v=4"></script>
-<script src="js/audio.js?v=4"></script>
-<script src="js/ui.js?v=4"></script>
-<script src="js/cut.js?v=4"></script>
-<script src="js/boss.js?v=4"></script>
-<script src="js/props.js?v=4"></script>
-<script src="js/shop.js?v=4"></script>
-<script src="js/quest.js?v=4"></script>
-<script src="js/start.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/data2.js?v=5"></script>
+<script src="js/data3.js?v=5"></script>
+<script src="js/gfx.js?v=5"></script>
+<script src="js/world.js?v=5"></script>
+<script src="js/world2.js?v=5"></script>
+<script src="js/world3.js?v=5"></script>
+<script src="js/fx.js?v=5"></script>
+<script src="js/fish.js?v=5"></script>
+<script src="js/rig.js?v=5"></script>
+<script src="js/audio.js?v=5"></script>
+<script src="js/ui.js?v=5"></script>
+<script src="js/cut.js?v=5"></script>
+<script src="js/boss.js?v=5"></script>
+<script src="js/props.js?v=5"></script>
+<script src="js/props2.js?v=5"></script>
+<script src="js/shop.js?v=5"></script>
+<script src="js/item.js?v=5"></script>
+<script src="js/quest.js?v=5"></script>
+<script src="js/start.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
 </body>
 </html>

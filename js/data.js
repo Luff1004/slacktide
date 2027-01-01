@@ -58,6 +58,13 @@ const ITEMS={
  gold:{name:'황금 미끼',cost:1500,desc:'다음 물고기를 두 배 값에 판다'},
  leader:{name:'강철 목줄',cost:450,desc:'끊어질 줄을 한 번 버틴다'},
  bell:{name:'깊은 종',cost:2500,desc:'울리면 그 물의 주인이 올라온다'},
+ bomb:{name:'물폭탄',x:1.8,th:1,desc:'던지면 근처 물고기가 몽땅 떠오른다. 값은 절반'},
+ trap:{name:'통발',x:2.5,th:1,desc:'던져 두면 게임을 꺼도 물고기가 든다'},
+ rake:{name:'보물 갈퀴',x:1.5,th:1,desc:'던져서 바닥을 긁으면 보물이 걸린다'},
+ twin:{name:'쌍바늘',x:1,desc:'다음에는 두 마리가 한꺼번에 문다'},
+ puff:{name:'뻥튀기',x:1.5,desc:'먹은 놈이 두 배로 커진다. 값은 세 배'},
+ mask:{name:'물안경',cost:150,desc:'1분 동안 물속 물고기 이름이 보인다'},
+ bolt:{name:'번개 병',cost:800,desc:'싸울 때 쓰면 벼락이 물고기를 때린다'},
 };
 const needOf=f=>GEAR.line.cap.findIndex(c=>c>=f.str); // 이 물고기를 버티는 가장 약한 줄
 /* 몸: prof = [t, 위, 아래, 폭] (몸길이 1 기준). pat: 0 없음 1 세로띠 2 점 3 표범무늬 4 파마크 5 고등어 물결 6 무지개띠 7 잉어 얼룩 8 밝은 점 9 푸른 점 10 갈치 은광

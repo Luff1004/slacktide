@@ -8,15 +8,15 @@ const quest=(()=>{
    {k:'place',mk:r=>{const p=names();return{n:6,a:p[r(p.length)]}},t:q=>`${PLACES[q.a].name}에서 ${q.n}마리`,on:(q,t,e)=>t==='catch'&&e.f.place===q.a},
    {k:'kinds',mk:()=>({n:6,s:[]}),t:q=>`서로 다른 물고기 ${q.n}종`,on:(q,t,e)=>t==='catch'&&!q.s.includes(e.f.id)&&q.s.push(e.f.id)},
    {k:'perfect',mk:r=>({n:4+r(4)}),t:q=>`찌가 잠기자마자 채기 ${q.n}번`,on:(q,t)=>t==='perfect'},
-   {k:'row',mk:r=>({n:5+r(4)}),t:q=>`놓치지 않고 ${q.n}마리`,on:(q,t)=>{if(t==='lose')q.p=0;return t==='catch'}},
+   {k:'row',mk:r=>({n:5+r(4)}),t:q=>`놓치지 않고 ${q.n}마리`,on:(q,t)=>{if(t==='lose')q.p=0;return t==='catch'&&!e.many}},
    {k:'big',mk:()=>({n:4}),t:q=>`평균보다 큰 놈 ${q.n}마리`,on:(q,t,e)=>t==='catch'&&e.size>.3},
    {k:'chum',mk:()=>({n:2}),t:q=>`떡밥 ${q.n}번 던지기`,on:(q,t)=>t==='chum'},
    {k:'money',mk:()=>({n:Math.round(140*rich()/10)*10}),t:q=>`${num(q.n)}만큼 벌기`,on:(q,t,e)=>t==='catch'?e.coin:0},
    {k:'parry',ok:()=>S.legSeen.some(Boolean),mk:()=>({n:3}),t:q=>`보스 기술 ${q.n}번 받아치기`,on:(q,t)=>t==='parry'},
   ];
   const day=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
-  const GIFT=['chum','shine','leader'];
-  const roll=()=>{const d=day();if(S.q&&S.q.day===d)return;let s=d*7919%2147483647;const r=n=>{s=s*48271%2147483647;return s%n};const c=POOL.filter(q=>!q.ok||q.ok()),L=[];while(L.length<3){const q=c.splice(r(c.length),1)[0];L.push(Object.assign({k:q.k,p:0,got:0,g:GIFT[r(3)],c:Math.round(60*rich()/10)*10},q.mk(r)))}S.q={day:d,list:L,all:0};save()};
+  const GIFT=['chum','shine','leader','bomb','rake','twin','puff'];
+  const roll=()=>{const d=day();if(S.q&&S.q.day===d)return;let s=d*7919%2147483647;const r=n=>{s=s*48271%2147483647;return s%n};const c=POOL.filter(q=>!q.ok||q.ok()),L=[];while(L.length<3){const q=c.splice(r(c.length),1)[0];L.push(Object.assign({k:q.k,p:0,got:0,g:GIFT[r(GIFT.length)],c:Math.round(60*rich()/10)*10},q.mk(r)))}S.q={day:d,list:L,all:0};save()};
   const st=k=>(S.st&&S.st[k])||0,add=(k,v=1)=>{S.st=S.st||{};S.st[k]=(S.st[k]||0)+v},mx=(k,v)=>{S.st=S.st||{};S.st[k]=Math.max(S.st[k]||0,v)};
   const kinds=()=>Object.keys(S.log).length,bosses=()=>FISH.filter(f=>f.legend&&S.log[f.id]).length,full=()=>PLACES.filter((p,i)=>countOf(i)===NP(i)).length;
   // [이름, 할 일, 목표, 지금, 상금]
@@ -30,11 +30,12 @@ const quest=(()=>{
    ['뱃사람','장소 다섯 곳을 연다',5,openN,2500],['지도 밖','숨은 장소를 찾는다',1,()=>+PLACES.some((p,i)=>p.hid&&S.open[i]),5000],['이 물은 다 안다','한 장소의 도감을 채운다',1,full,5000],
    ['장비 욕심','장비 하나를 끝까지 올린다',5,()=>Math.max(...Object.values(S.gear)),12000],['부자','모두 합쳐 100,000 벌기',100000,()=>st('coin'),10000],
    ['밑밥 장수','떡밥 30번 던지기',30,()=>st('chum'),1500],['끊어진 줄 스무 가닥','스무 마리를 놓친다',20,()=>st('lose'),800],['부지런한 사람','부탁 30개를 들어준다',30,()=>st('quest'),9000],
+   ['보물 사냥꾼','건진 보물 여섯 가지를 모두 본다',6,()=>Object.keys(S.loot||{}).length,6000],['물 반 고기 반','물폭탄을 10번 던진다',10,()=>st('bomb'),1500],['뻥이요','뻥튀기로 키운 놈 5마리',5,()=>st('puff'),2500],
   ];
   const goal=a=>typeof a[2]==='function'?a[2]():a[2],desc=a=>typeof a[1]==='function'?a[1]():a[1];
   let told={};
   const ready=()=>{roll();return S.q.list.some(q=>q.p>=q.n&&!q.got)||ACH.some((a,i)=>!(S.ach||{})[i]&&a[3]()>=goal(a))};
-  const on=(t,e)=>{roll();if(t==='catch'){add('n');add('coin',e.coin);mx('len',Math.round(e.L));mx('kg',Math.floor(kg(e.f,e.L)));add('cur');mx('row',st('cur'))}else if(t==='lose'){add('lose');S.st.cur=0}else if(t==='parry'){add('parry');mx('combo',F_combo())}else add(t);
+  const on=(t,e)=>{roll();if(t==='catch'){add('n');add('coin',e.coin);mx('len',Math.round(e.L));mx('kg',Math.floor(kg(e.f,e.L)));if(e.many)return;add('cur');mx('row',st('cur'))}else if(t==='lose'){add('lose');S.st.cur=0}else if(t==='parry'){add('parry');mx('combo',F_combo())}else add(t);
     for(const q of S.q.list){if(q.p>=q.n)continue;const r=POOL.find(p=>p.k===q.k).on(q,t,e);if(r)q.p=Math.min(q.n,q.p+(+r===+r&&r!==true?q.k==='kinds'?1:+r:1));if(q.p>=q.n)toast('부탁을 들어줬다',POOL.find(p=>p.k===q.k).t(q))}
     setTimeout(()=>{ACH.forEach((a,i)=>{if(!(S.ach||{})[i]&&!told[i]&&a[3]()>=goal(a)){told[i]=1;toast('기록패를 얻었다',a[0])}})},60);save()};
   const F_combo=()=>G.F?G.F.combo||0:0;
